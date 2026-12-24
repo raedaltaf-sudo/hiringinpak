@@ -3,104 +3,138 @@
 <head>
 <meta charset="utf-8">
 <title>Call Sana</title>
-<meta name="claude:search" content="A phone demo of HiringInDubai, an AI recruiter for software, data, product and design people in Dubai. You call Sana, talk about your work out loud or by typing, and she writes a profile with your own words as evidence, which you can correct and copy. Deep blue call screen with a large yellow circle. Also: voice interview, job profile builder, AI recruiter call.">
+<meta name="claude:search" content="A phone demo of HiringInDubai, an AI recruiter for software, data, product and design people in Dubai. You call Sana, talk about your work out loud or by typing, and she writes a profile with your own words as evidence, which you can correct and copy. White page with a serif headline, a hand-drawn face and a live call transcript. Also: voice interview, job profile builder, AI recruiter call.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f6fa,#10172e);--card:light-dark(#fff,#1b2547);--ink:light-dark(#1a2240,#eef1fb);--soft:light-dark(#525c78,#aeb8d8);--line:light-dark(#cfd6e4,#37436e);--deep:#1b2959;--indigo:#27397a;--link:light-dark(#27397a,#b9c6ff);--marker:#ffd970;--red:#a3243b}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131312);--wash:light-dark(#f6f6f2,#1d1d1b);--card:light-dark(#fff,#262623);--me:light-dark(#efefec,#33332f);--ink:light-dark(#11110f,#f4f4ef);--soft:light-dark(#66665f,#aeaea5);--line:light-dark(#e3e3dc,#3a3a35);--sana:light-dark(#c8371f,#ff9079);--voice:#2f7cf6;--red:#e5322d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
-h1{font-size:clamp(36px,10vw,52px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0;text-wrap:balance}
-h2{font-size:22px;line-height:1.2;margin:32px 0 8px}
-p{margin:0;text-wrap:pretty}
-button,select,textarea{font:inherit}
-button{cursor:pointer;min-height:48px;padding:10px 18px;border:0;border-radius:8px;font-weight:600}
-button:disabled{opacity:.55;cursor:default}
-:focus-visible{outline:3px solid var(--marker);outline-offset:3px}
-.light :focus-visible,.light:focus-visible{outline-color:var(--link)}
-mark{background:var(--marker);color:#1a2240;padding:.05em .2em;border-radius:.2em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.wrap{width:100%;max-width:640px;margin-inline:auto;padding-inline:20px}
-.brand{font-weight:800;font-size:18px}.brand b{background:var(--marker);color:#1a2240;padding:0 .2em;border-radius:.2em}
-.blue{background:var(--deep);color:#fff}
-#home{min-height:100dvh;display:flex;flex-direction:column}
-#home .blue{flex:1;padding-block:20px 32px;display:flex}
-#home .wrap{display:flex;flex-direction:column;gap:18px}
-#home .blue p{font-size:18px}
-.circle{align-self:center;width:min(46vw,210px);aspect-ratio:1;border-radius:50%;background:var(--marker);color:#1a2240;font-size:28px;line-height:1.1;font-weight:800;margin-block:26px;box-shadow:0 0 0 14px #ffffff1f,0 0 0 30px #ffffff12}
-.circle:hover:enabled{background:#fff}
-.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.ghost{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
-.main{background:var(--link);color:var(--bg)}
-.end{background:var(--red);color:#fff}
-select{min-height:48px;padding:0 12px;border-radius:8px;border:1.5px solid #ffffff99;background:var(--deep);color:#fff}
-.small{font-size:15px}#home .blue .small{font-size:15px;color:#dbe2fb}
-#call{min-height:100dvh;padding-block:18px 22px}
-#call .wrap{min-height:calc(100dvh - 40px);display:flex;flex-direction:column}
-.top{display:flex;justify-content:space-between;font-weight:600}
-.ring{--level:0;align-self:center;margin:44px 0 38px;width:132px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--indigo);font-size:60px;font-weight:800;box-shadow:0 0 0 calc(7px + var(--level)*30px) #ffffff24;transition:box-shadow .12s,background .25s}
-.ring[data-phase=speaking]{background:var(--marker);color:#1a2240}
-@media(prefers-reduced-motion:no-preference){.ring[data-phase=speaking]{animation:s 1.1s ease-in-out infinite alternate}.ring[data-phase=thinking],.ring[data-phase=starting]{animation:t .9s ease-in-out infinite alternate}@keyframes s{to{box-shadow:0 0 0 24px #ffd97047}}@keyframes t{to{opacity:.5}}}
-#status{text-align:center;font-weight:600;min-height:1.5em}
-#words{flex:1;margin-block:18px;display:flex;flex-direction:column;gap:12px;font-size:19px;white-space:pre-wrap;overflow-wrap:anywhere}
-#noted{border-top:1px solid #ffffff40;padding-top:10px;margin-bottom:14px;font-size:15px}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#typing{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:12px}
-textarea{width:100%;min-height:48px;padding:11px 12px;border-radius:8px;border:1.5px solid #7a849f;background:var(--card);color:var(--ink);font-size:16px;resize:none;field-sizing:content;max-height:140px}
-#profile{padding-block:20px 60px}
-#profile h1{font-size:34px;margin-block:22px 10px}#writing{margin-top:10px}
-#facts{list-style:none;margin:0;padding:0}
-#facts li{padding:14px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:4px 12px}
-#facts q{grid-column:1/-1;font-size:15px}
-#facts button{min-height:44px;padding:4px 8px;background:none;color:var(--link);text-decoration:underline;margin-block:-10px}
-dl{display:grid;grid-template-columns:minmax(96px,auto) 1fr;gap:8px 16px;margin:0}dt{color:var(--soft)}dd{margin:0;font-weight:600}
-.soft{color:var(--soft)}
-#log{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
-#log .me{justify-self:end;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px;max-width:88%}
-summary{cursor:pointer;min-height:44px;display:list-item;padding-block:10px;font-weight:600}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+h1{font:400 clamp(40px,11.5vw,68px)/1.08 Newsreader,Georgia,serif;letter-spacing:-.025em;text-wrap:balance}
+h2{font-size:26px;line-height:1.2;font-weight:500;letter-spacing:-.02em;text-wrap:balance}
+h3{font-size:17px;font-weight:600}p{text-wrap:pretty}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;padding:8px 18px;border-radius:99px;font-weight:500;background:var(--wash)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--voice);outline-offset:3px}
+.dark{background:var(--ink);color:var(--bg)}
+.wrap{width:100%;max-width:1040px;margin-inline:auto;padding-inline:18px}
+.soft{color:var(--soft)}.small{font-size:15px}
+header{position:sticky;top:0;z-index:2;background:var(--bg)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{font:400 23px/1 Newsreader,Georgia,serif;letter-spacing:-.02em}
+.face{width:1em;height:1em;fill:none;stroke:var(--sana);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.face .dot{fill:var(--sana);stroke:none}
+/* Home */
+.hero{text-align:center;padding-block:52px 40px}
+.pitch{display:grid;gap:14px;padding-bottom:22px}
+.pitch p{font-size:21px;line-height:1.3;letter-spacing:-.01em}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stage{background:var(--wash);border-radius:6px;padding:26px 16px 0;overflow:hidden}
+.phone{max-width:430px;height:430px;margin-inline:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;overflow:hidden;display:flex;flex-direction:column}
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:56px;padding-inline:16px;border-bottom:1px solid var(--line);flex:none;color:var(--soft);font-size:15px}
+.bar .name{display:flex;gap:8px;align-items:center;color:var(--ink);font-weight:500}.bar .face{font-size:32px}
+.bar .time{display:flex;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
+.bar .time::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red)}
+.hang{justify-self:end;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center}
+.hang svg{width:22px;fill:currentColor}
+.talk{display:flex;flex-direction:column;gap:18px;overflow-wrap:anywhere}
+.talk li{max-width:92%;animation:in .3s ease-out}
+.talk .me{align-self:end;background:var(--me);border-radius:14px;padding:11px 15px;max-width:84%}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.phone .talk{flex:1;justify-content:end;padding:18px;font-size:15.5px;overflow:hidden}
+.steps{background:var(--wash);padding-block:56px;margin-top:56px}
+.steps ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 40px;margin-top:28px}
+.steps li{border-top:1px solid var(--line);padding-block:18px 26px;display:grid;gap:6px;align-content:start}
+footer{padding-block:26px 40px}
+/* Call */
+#who{font:inherit;letter-spacing:0}
+#call{height:100dvh;display:flex;flex-direction:column;background:var(--bg)}
+#call .bar{height:64px}#call .bar .face{font-size:38px}
+#scroll{flex:1;overflow-y:auto;overscroll-behavior:contain}
+#scroll .talk{max-width:640px;margin-inline:auto;padding:26px 20px;font-size:18px;min-height:100%;justify-content:end}
+.bars{display:inline-flex;gap:3px;align-items:center;height:24px;vertical-align:middle}
+.bars i{width:3px;height:calc(4px + var(--level,0)*20px);border-radius:3px;background:currentColor;transition:height .14s}
+.bars i:nth-child(3n){height:calc(4px + var(--level,0)*11px)}.bars i:nth-child(4n+1){height:calc(4px + var(--level,0)*15px)}
+#mine.live{background:var(--voice);color:#fff}
+#mine .bars:not(:only-child){margin-inline-start:8px}
+.dock{border-top:1px solid var(--line);padding:12px 16px 16px}
+.dock>*{max-width:640px;margin-inline:auto}
+#status{text-align:center;color:var(--soft);font-size:15px;min-height:24px;margin-bottom:10px}
+#act{display:block;width:100%;min-height:54px;font-size:17px}
+#typing{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+select{appearance:none;min-height:44px;border:0;border-radius:99px;padding:8px 36px 8px 18px;font-weight:500;background:var(--wash) linear-gradient(45deg,#0000 50%,var(--soft) 50%) calc(100% - 20px) 20px/6px 6px no-repeat;background-image:linear-gradient(45deg,#0000 50%,var(--soft) 50%),linear-gradient(-45deg,#0000 50%,var(--soft) 50%);background-position:calc(100% - 21px) 20px,calc(100% - 15px) 20px}
+#micWhy{white-space:pre-line}
+textarea{width:100%;min-height:48px;padding:11px 16px;border-radius:24px;border:1px solid light-dark(#8b8b83,#85857c);background:var(--card);font-size:16px;resize:none;field-sizing:content;max-height:120px}
+textarea::placeholder{color:var(--soft);opacity:1}
+[data-phase=speaking] .mouth{animation:talk .34s ease-in-out infinite alternate;transform-origin:33px 47px}
+[data-phase=thinking] .dot{animation:blink 1.4s infinite}
+@keyframes talk{to{transform:scaleY(2.1)}}@keyframes blink{45%,60%{opacity:.15}}
+.dots{display:inline-flex;gap:5px;height:24px;align-items:center}.dots i{width:7px;height:7px;border-radius:50%;background:var(--soft);animation:dot 1s infinite alternate}.dots i:nth-child(2){animation-delay:.25s}.dots i:nth-child(3){animation-delay:.5s}@keyframes dot{to{opacity:.2}}
+/* Profile */
+#profile{background:var(--wash);min-height:100dvh}#profile header{background:var(--wash)}
+#profile .wrap{max-width:680px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:12px}
+#headline{font-size:clamp(32px,8.5vw,44px);margin-bottom:12px}
+.panel h2{font-size:15px;font-weight:500;color:var(--soft);letter-spacing:0;margin-bottom:8px}
+#facts li{padding-block:14px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+#facts li:first-child{border:0;padding-top:4px}#facts strong{font-weight:500}
+#facts q{grid-column:1/-1;color:var(--soft);font-size:15.5px}
+#facts button{width:44px;height:44px;padding:0;background:none;font-size:22px;line-height:1;margin:-10px -12px -10px 0;color:var(--soft)}
+dl{display:grid;grid-template-columns:minmax(88px,auto) 1fr;gap:10px 18px}dt{color:var(--soft)}
+summary{cursor:pointer;min-height:44px;padding-block:9px}details .talk{padding-top:12px}
+dialog{border:0;padding:24px;border-radius:18px;background:var(--card);color:var(--ink);width:min(440px,calc(100% - 28px));margin:auto auto 14px}
+dialog::backdrop{background:#0008}dialog>*{display:block;width:100%;margin-bottom:12px}dialog>button{min-height:50px;margin-bottom:8px}
+@media(min-width:760px){.pitch{grid-template-columns:1fr auto;align-items:end}.hero{padding-block:84px 64px}dialog{margin:auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
+<svg hidden><symbol id="sana" viewBox="0 0 64 64"><path d="M15 46C7 22 18 8 33 8s26 14 18 38M18 27c10-1 17-6 19-13 2 7 6 11 11 13M34 31l-2 8h3"/><path class="mouth" d="M27 46.5c3 3.5 9 3.5 12-.5"/><circle class="dot" cx="26" cy="32" r="1.9"/><circle class="dot" cx="42" cy="32" r="1.9"/><circle class="dot" cx="15" cy="51" r="1.7"/><circle class="dot" cx="51" cy="51" r="1.7"/></symbol></svg>
 <main>
 <section id="home">
-  <div class="blue"><div class="wrap">
-    <div class="brand">Hiring<b>InDubai</b></div>
-    <h1>Tell a recruiter what you actually want.</h1>
-    <p>Sana is an AI recruiter for software, data, product and design people in Dubai. Talk for a few minutes and she writes your profile.</p>
-    <button class="circle" id="start">Call Sana</button>
-    <div class="row">
-      <label for="lang">I’ll speak</label>
-      <select id="lang"><option value="en-GB">English</option><option value="ar-AE">العربية</option><option value="hi-IN">हिन्दी</option><option value="ur-PK">اردو</option></select>
+  <header><div class="wrap"><span class="brand">HiringInDubai</span><button class="dark go">Call Sana</button></div></header>
+  <div class="wrap">
+    <div class="hero"><h1>Good work in Dubai starts with a good conversation</h1></div>
+    <div class="pitch">
+      <p><span class="soft">For software, data, product and design</span><br>Sana is your AI recruiter</p>
+      <div class="row"><button class="dark go">Call Sana</button><button id="type">Type instead</button>
+      <select id="lang" aria-label="Language you’ll speak"><option value="en-GB">English</option><option value="ar-AE">العربية</option><option value="hi-IN">हिन्दी</option><option value="ur-PK">اردو</option></select></div>
     </div>
-    <div class="row"><button class="ghost" id="type">Type instead</button><button class="ghost" id="example">Hear an example</button></div>
-    <p id="homeNote" role="status"></p>
-    <p class="small">Demo. Sana is Claude, using your own Claude plan. Your browser turns speech into words. Nothing goes to any employer, and finding jobs is not open yet. Please leave out ID numbers and other private details.</p>
-  </div></div>
+    <div class="stage"><div class="phone" aria-hidden="true"><div class="bar"><span class="time" id="mockTime">0:00</span><span class="name"><svg class="face"><use href="#sana"/></svg>Sana</span><span class="hang"><svg viewBox="0 0 24 24"><path d="M12 9c-4 0-7.500 1.200-9.300 3-.8.800-.8 2 0 2.900l1.400 1.400c.6.600 1.500.7 2.200.2l2-1.400c.4-.3.7-.8.7-1.300v-1.300c1.900-.5 4.100-.5 6 0v1.300c0 .5.3 1 .7 1.300l2 1.400c.7.500 1.600.4 2.200-.2l1.400-1.400c.8-.9.8-2.100 0-2.900C19.500 10.200 16 9 12 9z"/></svg></span></div><ul class="talk" id="mock"></ul></div></div>
+    <p class="row" style="justify-content:center;margin-top:16px"><button id="example">Hear this example</button><span class="soft small">Made up, not a real person</span></p>
+  </div>
+  <div class="steps"><div class="wrap"><h2>From conversation to profile</h2><ol>
+    <li><h3>Start with your story</h3><p class="soft">Talk through what you’ve done and what you want next. A few minutes is enough.</p></li>
+    <li><h3>Get asked properly</h3><p class="soft">Sana asks which part was yours, and whether 25k is the full package or just basic.</p></li>
+    <li><h3>See it in your own words</h3><p class="soft">She writes your profile, with what you said behind every line. Remove anything that isn’t right.</p></li>
+  </ol></div></div>
+  <footer class="wrap soft small">A demo. Sana is Claude, using your own Claude plan. Your browser or Claude turns your speech into words. Nothing goes to any employer, and finding jobs is not open yet. Please leave out ID numbers and other private details.</footer>
 </section>
 
-<section id="call" class="blue" hidden><div class="wrap">
-  <div class="top"><span id="who">Sana</span><span id="clock">0:00</span></div>
-  <div class="ring" id="ring" aria-hidden="true"><span>S</span></div>
-  <p id="status" role="status"></p>
-  <div id="words"><p id="hers" dir="auto"></p><p dir="auto"><mark id="mine" hidden></mark></p></div>
-  <p id="noted" hidden></p>
-  <div class="pair"><button class="ghost" id="act">Interrupt</button><button class="end" id="hang">End call</button></div>
-  <form id="typing"><textarea id="box" rows="1" maxlength="3000" dir="auto" aria-label="Your message" placeholder="Or type here"></textarea><button class="ghost">Send</button></form>
-</div></section>
+<section id="call" hidden>
+  <div class="bar"><span class="time" id="clock">0:00</span><span class="name"><svg class="face" id="face" viewBox="0 0 64 64" aria-hidden="true"><path d="M15 46C7 22 18 8 33 8s26 14 18 38M18 27c10-1 17-6 19-13 2 7 6 11 11 13M34 31l-2 8h3"/><path class="mouth" d="M27 46.5c3 3.5 9 3.5 12-.5"/><circle class="dot" cx="26" cy="32" r="1.9"/><circle class="dot" cx="42" cy="32" r="1.9"/><circle class="dot" cx="15" cy="51" r="1.7"/><circle class="dot" cx="51" cy="51" r="1.7"/></svg><h1 id="who">Sana</h1></span><button class="hang" id="hang" aria-label="End call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9c-4 0-7.500 1.200-9.300 3-.8.800-.8 2 0 2.900l1.400 1.400c.6.600 1.500.7 2.200.2l2-1.400c.4-.3.7-.8.7-1.300v-1.300c1.900-.5 4.100-.5 6 0v1.300c0 .5.3 1 .7 1.300l2 1.400c.7.500 1.600.4 2.200-.2l1.400-1.400c.8-.9.8-2.100 0-2.900C19.500 10.200 16 9 12 9z"/></svg></button></div>
+  <div id="scroll" tabindex="0" aria-label="Conversation"><ul class="talk"><li style="display:contents"><ul id="turns" class="talk" style="display:contents"></ul></li><li id="hers" dir="auto" hidden></li><li id="wait" hidden><span class="dots"><i></i><i></i><i></i></span></li><li id="mine" class="me" dir="auto" hidden><span id="mineText"></span><span class="bars" id="bars" aria-hidden="true"></span></li></ul></div>
+  <div class="dock"><p id="status" role="status"></p><button class="dark" id="act"></button><button id="check" class="dark" hidden style="width:100%;min-height:54px;margin-top:10px">See your profile</button>
+  <form id="typing"><textarea id="box" rows="1" maxlength="3000" dir="auto" aria-label="Your message" placeholder="Or type here"></textarea><button>Send</button></form></div>
+</section>
 
-<section id="profile" class="light" hidden><div class="wrap">
-  <div class="brand">Hiring<b>InDubai</b></div>
-  <h1 id="headline">Your profile</h1>
-  <p id="summary"></p>
-  <p id="writing" role="status" class="soft"></p>
-  <h2 id="factsTitle">What you told Sana</h2>
-  <ul id="facts"></ul>
-  <div id="wants"><h2>What you’re looking for</h2><dl id="prefs"></dl></div>
-  <div class="row" style="margin-top:28px"><button class="main" id="more">Back to Sana</button><button class="ghost" id="copy">Copy profile</button><button class="ghost" id="again">Start over</button></div>
-  <p id="copied" role="status" class="soft"></p>
-  <details><summary>The whole conversation</summary><ul id="log"></ul></details>
-</div></section>
+<section id="profile" hidden>
+  <header><div class="wrap"><span class="brand">HiringInDubai</span><button class="dark" id="more">Back to Sana</button></div></header>
+  <div class="wrap" style="padding-block:20px 60px">
+    <p id="writing" role="status" class="soft small" style="margin-bottom:14px"></p>
+    <h1 id="headline">Your profile</h1>
+    <p id="summary" style="margin-bottom:24px;font-size:18px"></p>
+    <div class="panel" id="factsTitle"><h2>What you’ve done, in your words</h2><ul id="facts"></ul></div>
+    <div class="panel" id="wants"><h2>What you’re looking for</h2><dl id="prefs"></dl></div>
+    <details class="panel"><summary>Read the whole conversation</summary><ul class="talk" id="log"></ul></details>
+    <div class="row"><button id="copy" class="panel" style="margin:0;padding:8px 18px;border-radius:99px">Copy profile</button><button id="again">Start over</button><span id="copied" role="status" class="soft small"></span></div>
+  </div>
+</section>
+<dialog id="mic" aria-labelledby="micTitle"><h2 id="micTitle">The microphone didn’t open</h2><p id="micWhy"></p><button class="dark" id="micAgain">Try the microphone again</button><button id="micType">Carry on without it</button></dialog>
 </main>
 <script>
 {
@@ -170,11 +204,12 @@ const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify(S)); } cat
 // ---- Claude, and Claude's voice where this browser has it.
 const use = name => Promise.race([Promise.resolve(window.claude?.use(name)).catch(() => null), wait(15000).then(() => null)]);
 const asking = use("sample");
-let tts = null, silentByChoice = false;
+let tts = null, silentByChoice = false, dict = null;
+use("dictation").then(d => { dict = d; });
 use("tts").then(async t => {
   if (!t) return;
   // Where the platform needs its own sound button, the browser's voice makes for a simpler call.
-  const own = await t.soundButton?.($("ring")).catch(() => true);
+  const own = await t.soundButton?.($("face")).catch(() => true);
   t.soundButton?.(null).catch(() => {});
   if (!own) tts = t;
 });
@@ -229,7 +264,27 @@ function takeSentences(text, all) {
 
 // ---- Listening
 const Recogniser = window.SpeechRecognition || window.webkitSpeechRecognition;
-let canHear = Boolean(Recogniser), stopListening = null;
+/** "speech" is the browser's own and hands-free. "dictation" is Claude's, and needs a tap for each turn. */
+let ear = null, stopListening = null, refusal = "";
+const level = n => $("bars").style.setProperty("--level", n);
+function dictate(onWords) {
+  // Called straight from a tap, as the platform requires.
+  let settled = "", guess = "", last = Date.now(), over = false;
+  const text = () => (settled + guess).trim();
+  return new Promise(done => {
+    const finish = async value => {
+      if (over) return;
+      over = true; clearInterval(timer); stopListening = null; level(0);
+      await dict.stop().catch(() => {});
+      off.forEach(f => f()); done(value ?? text());
+    };
+    const off = [dict.onPartial(e => { if (e.text !== guess) last = Date.now(); guess = e.text; onWords(text()); }), dict.onFinal(e => { settled += e.text; guess = ""; last = Date.now(); onWords(text()); }),
+      dict.onState(e => { if (e.state === "listening") { last = Date.now(); set("listening"); } if (e.state === "idle" && !over) finish(); })];
+    stopListening = () => finish();
+    const timer = setInterval(() => { level(Date.now() - last < 500 ? .9 : .15); if (text() && Date.now() - last > 1900) finish(); }, 120);
+    dict.start({language: S.lang.slice(0, 2)}).catch(e => { refusal = e?.code || "dictation"; if (["not_granted", "unavailable"].includes(refusal)) { dict = null; finish(null).then(() => {}); done(null); } else finish(""); });
+  });
+}
 /** Waits for one turn. Gives the words, "" if the browser wants a tap first, or null if the microphone is refused. */
 function listen(onWords) {
   return new Promise(done => {
@@ -237,13 +292,13 @@ function listen(onWords) {
     const text = () => (settled + " " + guess).trim();
     const finish = value => {
       if (over) return;
-      over = true; clearInterval(timer); stopListening = null; $("ring").style.setProperty("--level", 0);
+      over = true; clearInterval(timer); stopListening = null; level(0);
       try { current?.abort(); } catch {}
       done(value);
     };
     stopListening = () => finish(text() || "");
     const timer = setInterval(() => {
-      $("ring").style.setProperty("--level", Date.now() - last < 500 ? .8 : .1);
+      level(Date.now() - last < 500 ? .9 : .15);
       if (text() && Date.now() - last > 1700) finish(text());
     }, 120);
     const begin = () => {
@@ -260,7 +315,7 @@ function listen(onWords) {
       };
       one.onerror = e => {
         if (over) return;
-        if (["not-allowed", "service-not-allowed", "audio-capture", "language-not-supported"].includes(e.error)) finish(null);
+        if (["not-allowed", "service-not-allowed", "audio-capture", "language-not-supported"].includes(e.error)) { refusal = e.error; finish(null); }
       };
       one.onend = () => {
         if (over) return;
@@ -277,20 +332,34 @@ function listen(onWords) {
 }
 
 // ---- Screens
-const LINES = {starting:"Connecting…",speaking:"Sana is speaking",listening:"Listening. Take your time.",thinking:"Sana is thinking…",typing:"Type your answer below.",tap:"Your turn. Tap to talk.",failed:"",example:"Example, made up"};
+const LINES = {starting:"Connecting",speaking:"",listening:"Listening. Take your time.",thinking:"",typing:"",tap:"Your turn",failed:""};
+const LABEL = {speaking:"Tap to interrupt",listening:"Done talking",tap:"Tap to talk",failed:"Try again",thinking:"Sana is thinking",starting:"One moment"};
+$("bars").innerHTML = "<i></i>".repeat(13);
 let phase = "starting", live = 0;
 function show(name) {
   for (const id of ["home", "call", "profile"]) $(id).hidden = id !== name;
+  if ($("mic").open) $("mic").close();
   scrollTo(0, 0);
 }
-function set(next, line) {
-  phase = next; $("ring").dataset.phase = next; $("status").textContent = line ?? LINES[next];
-  const act = $("act");
-  act.textContent = {speaking:"Interrupt",listening:"I’m done",tap:"Tap to talk",failed:"Try again",typing:"Tap to talk"}[next] || "I’m done";
-  act.disabled = next === "thinking" || next === "starting" || (next === "typing" && !canHear);
-  act.hidden = S.example;
+const bubble = (who, text) => { const li = document.createElement("li"); li.className = who === "m" ? "me" : ""; li.dir = "auto"; li.textContent = text; return li; };
+const down = () => { $("scroll").scrollTop = $("scroll").scrollHeight; };
+function drawTurns(greeting) {
+  const all = greeting && !S.example ? [["s", HELLO[S.lang]], ...S.turns] : S.turns;
+  $("turns").replaceChildren(...all.map(([w, t]) => bubble(w, t))); down();
 }
-const mine = text => { $("mine").textContent = text; $("mine").hidden = !text; };
+function add(who, text) { S.turns.push([who, text]); keep(); $("turns").append(bubble(who, text)); down(); }
+function hers(text) { $("hers").textContent = text; $("hers").hidden = !text; if (text) $("wait").hidden = true; down(); }
+function mine(text) { $("mineText").textContent = text; if (text) { $("mine").hidden = false; down(); } }
+function set(next, line) {
+  phase = next; $("face").dataset.phase = next; $("status").textContent = line ?? LINES[next];
+  const act = $("act"), hearing = next === "listening" && !S.example;
+  act.textContent = LABEL[next] || ""; act.disabled = next === "thinking" || next === "starting";
+  act.hidden = S.example || next === "typing";
+  $("wait").hidden = next !== "thinking";
+  $("mine").hidden = !hearing; $("mine").classList.toggle("live", hearing); if (!hearing) $("mineText").textContent = "";
+  act.classList.toggle("dark", !S.ready || S.example); $("check").hidden = !S.ready || S.example || next === "speaking";
+  down();
+}
 let seconds = 0;
 setInterval(() => { if (!$("call").hidden) { seconds++; $("clock").textContent = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0"); } }, 1000);
 let lock = null;
@@ -312,7 +381,7 @@ async function reply(call) {
   const take = (text, all) => {
     const clean = visible(text), fresh = clean.slice(whole.length);
     if (!clean.startsWith(whole)) return;
-    whole = clean; rest += fresh; $("hers").textContent = whole;
+    whole = clean; rest += fresh; hers(whole);
     const [out, left] = takeSentences(rest, all); rest = left;
     for (const one of out) say(one);
     if (out.length) set("speaking");
@@ -323,50 +392,56 @@ async function reply(call) {
     if (call !== live) return;
     if (/\[READY\]/.test(text)) S.ready = true;
     take(text, true);
-    S.turns.push(["s", whole || visible(text)]); keep();
+    hers(""); add("s", whole || visible(text));
   } finally { clearTimeout(patience); }
 }
 
+/** Why there is no microphone, in words that say what to do about it. */
+function why() {
+  const again = "Open claude.ai in Chrome or Safari, sign in, and paste this page’s link there.";
+  if (!Recogniser && !dict) return "This browser can’t listen. " + again;
+  if (refusal === "audio-capture") return "No microphone was found, or another app is using it. Close other calls, then try again.";
+  if (refusal === "language-not-supported" || refusal === "unavailable") return "This browser can’t listen in that language. Try English, or carry on by typing.";
+  return "In the Claude app? It can’t share the microphone with this page. " + again + "\n\nAlready in a browser? Allow the microphone for claude.ai in the browser’s site settings, then try again.";
+}
+const KEYBOARD = "Type, or tap the microphone on your phone’s keyboard and speak.";
 async function run(opening) {
   const call = ++live, on = () => call === live;
   hush(); queue = Promise.resolve();
-  show("call"); awake(); mine(""); $("typing").hidden = false; $("who").textContent = "Sana"; $("hang").textContent = "End call";
-  drawNoted();
-  if (opening) { $("hers").textContent = opening; say(opening); set("speaking"); await queue; }
+  show("call"); awake(); $("typing").hidden = false; $("who").textContent = "Sana"; $("hang").setAttribute("aria-label", "End call");
+  hers(""); drawTurns(true); set("starting");
+  if (opening) { say(opening); set("speaking"); await queue; }
   while (on()) {
-    const last = S.turns.at(-1);
-    if (last?.[0] !== "m") {
+    if (S.turns.at(-1)?.[0] !== "m") {
       const typing = new Promise(r => { typed = r; });
       let said = "";
       while (on() && !said) {
-        if (canHear) {
-          set("listening");
-          const heard = await Promise.race([listen(t => on() && mine(cleanIds(t))), typing]);
-          if (!on()) return;
-          if (heard === null) { canHear = false; continue; }
-          said = heard;
-          if (!said) { set("tap"); said = await Promise.race([pressed().then(() => ""), typing]); }
-        } else {
-          set("typing", Recogniser ? "The microphone isn’t available here, so type below. Chrome or Safari outside the Claude app works best." : "This browser can’t listen. Type below, or open the page in Chrome or Safari.");
-          said = await typing;
-        }
+        const words = t => on() && mine(cleanIds(t));
+        let heard;
+        if (ear === "speech") { set("listening"); heard = await Promise.race([listen(words), typing]); }
+        else if (ear === "dictation" && dict) { set("tap"); heard = await Promise.race([pressed(), typing]); }
+        else { set("typing", KEYBOARD); heard = await typing; }
+        if (!on()) return;
+        if (heard === null) { ear = null; continue; }
+        said = heard;
+        if (!said && ear === "speech") { set("tap"); said = await Promise.race([pressed(), typing]); }
       }
       typed = null; stopListening?.();
       if (!on()) return;
-      said = cleanIds(said); mine(said); S.turns.push(["m", said]); keep();
+      set("thinking"); add("m", cleanIds(said));
     }
     set("thinking");
     try { await reply(call); }
     catch (e) {
       if (!on()) return;
-      hush(); set("failed", e?.code === "missing" ? "Sana can’t reach Claude here. Open this page on claude.ai, signed in." : PROBLEM[e?.code] || "Sana couldn’t answer just now. Your words are safe.");
-      if (e?.code === "refused") S.turns.pop();
+      hush(); hers(""); set("failed", e?.code === "missing" ? "Sana can’t reach Claude here. Open this page on claude.ai, signed in." : PROBLEM[e?.code] || "Sana couldn’t answer just now. Your words are safe.");
+      if (e?.code === "refused") { S.turns.pop(); drawTurns(true); }
       await pressed(); if (!on()) return;
       continue;
     }
     if (!on()) return;
-    if (S.turns.length % 4 === 0 || S.ready) void takeNotes();
-    set("speaking"); drawNoted();
+    if (S.ready) void takeNotes().catch(() => {});
+    set("speaking");
     await queue;
   }
 }
@@ -374,7 +449,7 @@ async function run(opening) {
 // ---- Notes. Written while the person is talking, and once more at the end.
 let noting = null;
 async function takeNotes() {
-  if (noting) { await noting; }
+  if (noting) await noting.catch(() => {});
   const count = S.turns.length;
   if (S.example || !S.turns.some(([w]) => w === "m") || S.notes?.upTo === count) return;
   noting = (async () => {
@@ -388,22 +463,16 @@ async function takeNotes() {
     S.notes = {upTo: count, headline: words(raw?.headline), summary: words(raw?.summary), facts, blocked: (Array.isArray(raw?.blocked) ? raw.blocked : []).filter(b => typeof b === "string"),
       preferences: Object.fromEntries(Object.keys(PREFS).map(k => [k, words(raw?.preferences?.[k])]))};
     keep();
-  })().finally(() => { noting = null; drawNoted(); });
+  })().finally(() => { noting = null; });
   return noting;
-}
-function drawNoted() {
-  const n = S.notes?.facts.length, latest = S.notes?.facts.at(-1)?.statement;
-  $("noted").hidden = !n || S.example;
-  if (n) $("noted").textContent = "Noted: " + latest;
-  if (S.ready && !S.example) $("hang").textContent = "Check your profile";
 }
 const lines = () => (S.notes?.facts || []).filter(f => !S.removed.includes(f.statement));
 function drawProfile() {
   const n = S.notes;
   $("headline").textContent = n?.headline || "Your profile"; $("summary").textContent = n?.summary || "";
   $("facts").replaceChildren(...lines().map(f => {
-    const li = document.createElement("li"), s = document.createElement("strong"), b = document.createElement("button"), q = document.createElement("q"), m = document.createElement("mark");
-    s.textContent = f.statement; b.textContent = "Remove"; b.setAttribute("aria-label", "Remove: " + f.statement); m.textContent = f.quote; q.dir = "auto"; q.append(m);
+    const li = document.createElement("li"), s = document.createElement("strong"), b = document.createElement("button"), q = document.createElement("q");
+    s.textContent = f.statement; b.textContent = "×"; b.setAttribute("aria-label", "Remove: " + f.statement); q.textContent = f.quote; q.dir = "auto";
     b.onclick = () => { S.removed.push(f.statement); keep(); drawProfile(); $("more").focus(); };
     li.append(s, b, q); return li;
   }));
@@ -411,7 +480,7 @@ function drawProfile() {
   const wants = Object.entries(PREFS).map(([k, label]) => [label, n?.preferences[k]]).concat([["Hidden from", n?.blocked.join(", ")]]).filter(([, v]) => v);
   $("wants").hidden = !wants.length;
   $("prefs").replaceChildren(...wants.flatMap(([k, v]) => { const a = document.createElement("dt"), b = document.createElement("dd"); a.textContent = k; b.textContent = v; b.dir = "auto"; return [a, b]; }));
-  $("log").replaceChildren(...S.turns.map(([w, t]) => { const li = document.createElement("li"); li.className = w === "m" ? "me" : ""; li.textContent = t; li.dir = "auto"; return li; }));
+  $("log").replaceChildren(...S.turns.map(([w, t]) => bubble(w, t)));
   $("copy").hidden = !n;
   $("more").textContent = S.example ? "Try it yourself" : "Back to Sana";
 }
@@ -427,50 +496,70 @@ async function hangUp() {
 }
 async function example() {
   S = {...S, turns: [], notes: null, removed: [], example: true, ready: false}; seconds = 0;
-  const call = ++live; hush(); queue = Promise.resolve(); show("call"); awake();
-  $("typing").hidden = true; $("noted").hidden = true; $("hang").textContent = "End example"; mine("");
+  const call = ++live; hush(); queue = Promise.resolve(); show("call"); awake(); hers(""); drawTurns();
+  $("typing").hidden = true; $("hang").setAttribute("aria-label", "End example");
   for (const [w, t] of EXAMPLE.turns) {
     if (call !== live) return;
-    S.turns.push([w, t]); if (w === "s") { $("hers").textContent = t; mine(""); } else mine(t);
-    set(w === "s" ? "speaking" : "listening", w === "s" ? "Sana · example" : "Candidate · example");
+    add(w, t); set(w === "s" ? "speaking" : "listening", "Example, made up");
     say(t, w === "m"); await queue; await wait(250);
   }
   if (call !== live) return;
   S.notes = {upTo: S.turns.length, ...EXAMPLE.notes}; hangUp();
 }
+/** The call on the front page plays by itself, without sound. */
+(async () => {
+  const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if (still) return $("mock").replaceChildren(...EXAMPLE.turns.slice(4, 8).map(([w, t]) => bubble(w, t)));
+  for (;;) {
+    $("mock").replaceChildren();
+    for (const [i, [w, t]] of EXAMPLE.turns.entries()) {
+      while ($("home").hidden || document.hidden) await wait(500);
+      $("mock").append(bubble(w, t)); $("mockTime").textContent = "0:" + String(i * 6 + 2).padStart(2, "0");
+      await wait(1100 + t.length * 18);
+    }
+    await wait(2500);
+  }
+})();
 
 // ---- Controls
 const fresh = () => { S = {...S, turns: [], notes: null, removed: [], example: false, ready: false, lang: $("lang").value}; seconds = 0; keep(); };
 /** The first tap unlocks sound and asks for the microphone, because phones allow both only straight from a tap. */
-function tapStart() {
+function openMic() {
   if ("speechSynthesis" in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance("")); }
-  if (!Recogniser) return Promise.resolve(false);
+  if (!Recogniser) return Promise.resolve(dict ? "dictation" : null);
   return new Promise(done => {
     const one = new Recogniser(); one.lang = $("lang").value;
-    let answer = false;
-    const over = ok => { if (answer) return; answer = true; try { one.abort(); } catch {} setTimeout(() => done(ok), 250); };
-    one.onstart = () => over(true); one.onaudiostart = () => over(true);
-    one.onerror = e => over(!["not-allowed", "service-not-allowed", "audio-capture"].includes(e.error));
-    one.onend = () => over(true);
+    let answered = false;
+    const over = ok => { if (answered) return; answered = true; try { one.abort(); } catch {} setTimeout(() => done(ok ? "speech" : dict ? "dictation" : null), 250); };
+    one.onstart = () => setTimeout(() => over(true), 350); // Some browsers report a start and then refuse.
+    one.onerror = e => { if (["not-allowed", "service-not-allowed", "audio-capture", "language-not-supported"].includes(e.error)) { refusal = e.error; over(false); } else over(true); };
+    one.onend = () => setTimeout(() => over(true), 50);
     try { one.start(); } catch { over(false); }
   });
 }
-$("start").onclick = async () => {
-  $("start").disabled = true; $("homeNote").textContent = "Allow the microphone if asked.";
-  const ok = await tapStart();
-  $("start").disabled = false; $("homeNote").textContent = "";
-  let tries = 0; try { tries = Number(sessionStorage.getItem("sana-mic") || 0); sessionStorage.setItem("sana-mic", String(tries + 1)); } catch {}
-  // Allowing the microphone the first time reloads the page, so one refusal is not final.
-  if (!ok && Recogniser && !tries) { $("homeNote").textContent = "If you allowed the microphone, tap Call Sana again. If not, you can type instead."; return; }
-  canHear = ok; fresh(); run(HELLO[S.lang]);
-};
-$("type").onclick = () => { canHear = false; fresh(); run(HELLO[S.lang]); };
+let goOn = null;
+async function start(after) {
+  goOn = after;
+  for (const b of document.querySelectorAll(".go")) b.disabled = true;
+  ear = await openMic();
+  for (const b of document.querySelectorAll(".go")) b.disabled = false;
+  if (ear) return after();
+  $("micWhy").textContent = why();
+  // Allowing the microphone the first time reloads this page. Wait, so that the message does not flash.
+  await wait(700); if (!$("mic").open) $("mic").showModal();
+}
+const begin = () => { fresh(); run(HELLO[S.lang]); };
+for (const b of document.querySelectorAll(".go")) b.onclick = () => start(begin);
+$("micAgain").onclick = () => { $("mic").close(); start(goOn); };
+$("micType").onclick = () => { $("mic").close(); goOn(); };
+$("check").onclick = () => hangUp();
+$("type").onclick = () => { ear = null; if ("speechSynthesis" in window) speechSynthesis.speak(new SpeechSynthesisUtterance("")); begin(); };
 $("example").onclick = () => { if ("speechSynthesis" in window) speechSynthesis.speak(new SpeechSynthesisUtterance("")); example(); };
 $("lang").value = S.lang;
 $("act").onclick = () => {
   if (phase === "speaking") hush();
   else if (phase === "listening") stopListening?.();
-  else if (resolveAct) { const r = resolveAct; resolveAct = null; r(); }
+  else if (resolveAct) { const r = resolveAct; resolveAct = null; r(phase === "tap" && ear === "dictation" && dict ? dictate(t => mine(cleanIds(t))) : ""); }
 };
 $("hang").onclick = hangUp;
 $("typing").onsubmit = e => {
@@ -478,14 +567,14 @@ $("typing").onsubmit = e => {
   const text = $("box").value.trim();
   if (!text) return;
   if (phase === "speaking") hush();
+  $("box").blur();
   const send = () => { if (typed) { $("box").value = ""; typed(text); } };
   if (typed) send(); else if (phase !== "thinking") setTimeout(send, 300);
 };
 $("box").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(pointer:fine)").matches) { e.preventDefault(); $("typing").requestSubmit(); } };
 $("more").onclick = async () => {
   if (S.example) { fresh(); return show("home"); }
-  if (canHear) canHear = await tapStart();
-  const last = S.turns.at(-1); run(last?.[0] === "s" ? last[1] : null);
+  start(() => { const last = S.turns.at(-1); run(last?.[0] === "s" ? last[1] : null); });
 };
 $("again").onclick = () => { fresh(); show("home"); };
 $("copy").onclick = async () => {

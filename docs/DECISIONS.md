@@ -1,0 +1,86 @@
+# Decisions
+
+Newest at the bottom. **Accepted** means I went ahead under the brief. **Needs founder** means I am using a default until you decide.
+
+| # | Decision | Status |
+|---|---|---|
+| 1 | A person reviews every match, permanently | Accepted (forced by policy) |
+| 2 | The candidate is asked before the employer sees them | Accepted |
+| 3 | Consent comes before the first stored message | Accepted |
+| 4 | Evidence comes only from what the candidate approved | Accepted |
+| 5 | We do not ask for current salary | Accepted |
+| 6 | Original CVs are deleted | Accepted |
+| 7 | Agents run in our app and act with the user's permissions | Accepted |
+| 8 | No vector search at first | **Needs founder** |
+| 9 | Data hosted in Singapore | **Needs founder** |
+| 10 | Email sign-in first, phone later | Accepted |
+| 11 | Background jobs live in Postgres | Accepted |
+| 12 | Discriminatory requirements are refused | Accepted |
+
+## 1. A person reviews every match, permanently
+
+The brief asked for admin approval "during launch". [Anthropic's usage policy](https://www.anthropic.com/legal/aup) (listed effective date 8 December 2026) treats screening, ranking, advancing or rejecting candidates as high-risk. A qualified person must meaningfully review the recommendation before it is used, with authority to change it, and people affected must be told AI was used.
+
+So review is a permanent step. It cannot be a "select all, approve" button. The candidate's consent notice, each offer and each employer card say that AI was used.
+
+*Cost:* the number of matches is limited by reviewer time, so we measure minutes per match from the start.
+
+## 2. The candidate is asked before the employer sees them
+
+The brief can be read in either order. Asking the candidate first means nobody's career plans are shown, even anonymised, without a yes. It also means everyone on a shortlist is interested.
+
+*Cost:* shortlists take days. We tell employers this.
+
+## 3. Consent comes before the first stored message
+
+The brief has candidates start talking and then consent. Storing messages before consent would undermine it. Sana's greeting and first question are visible immediately, and one tap accepts when the person sends their first reply.
+
+Consents are separate for: storing and using the conversation; matching; letting our team read the conversation; keeping voice recordings later. Refusing the last two does not block the service.
+
+## 4. Evidence comes only from what the candidate approved
+
+The brief allows quotes from the whole conversation. People say private things in conversation, so the assessor sees only the approved profile and the quotes attached to it, which the candidate reviewed.
+
+## 5. We do not ask for current salary
+
+It must never reach employers and matching does not need it. The safest way to protect it is not to collect it.
+
+## 6. Original CVs are deleted
+
+They contain exactly the details we promised to remove. We keep the approved profile. Candidates can send their CV to an employer themselves after an introduction.
+
+## 7. Agents run in our app and act with the user's permissions
+
+We use the Claude Messages API with our own loop, not a hosted agent service. Our code must control state and permissions, and tool calls must run as the signed-in user so that database rules apply to the agent too.
+
+## 8. No vector search at first (needs founder)
+
+The brief asks for `pgvector` retrieval. Claude has no embedding model, so this means sending candidate data to another company. It narrows a large pool to about 50 people, and at launch the whole pool that passes the filters will probably be smaller than that, so it would change nothing.
+
+**Recommendation:** use structured matching and text search behind a replaceable interface. Add vectors when a typical role has more than about 200 eligible candidates, or when reviewers find good people being missed.
+
+*If you prefer it now:* it adds a provider account, a privacy notice entry and some work in Milestone 4.
+
+## 9. Data hosted in Singapore (needs founder)
+
+Supabase has [no region in Pakistan](https://supabase.com/docs/guides/platform/regions). Mumbai is probably closest, but hosting Pakistani candidates' data in India could damage trust and be exposed to political disruption. Frankfurt may suit European employers better.
+
+**Recommendation:** Singapore, after measuring speed from Pakistani mobile networks in Milestone 1. Moving later means migrating the database, so decide before real users join.
+
+We will also serve the API from our own domain where possible. Supabase has reported [blocks on its shared domain](https://supabase.com/blog/navigating-regional-network-blocks) in the UAE, Yemen and India. I found no report of one in Pakistan.
+
+## 10. Email sign-in first, phone later
+
+SMS codes cost money and are open to abuse, and the brief puts WhatsApp in Milestone 5. Until then, candidates save progress with an email code. This is a compromise for an audience that prefers WhatsApp, and we should watch the drop-off at that step.
+
+## 11. Background jobs live in Postgres
+
+One `jobs` table, claimed with row locks, with attempts and unique keys. A job is added in the same transaction as the change that caused it, so neither happens without the other. No extra service. Matching is split into one job per candidate so a failure does not repeat the whole run.
+
+## 12. Discriminatory requirements are refused
+
+Job ads here sometimes state gender or age. Bilal does not record these requirements, and decline reasons based on them do not affect matching. Some employers may leave because of this.
+
+## Versions seen on npm on 24 December 2026
+
+next 16.5.3, @supabase/ssr 0.12.7, @anthropic-ai/sdk 1.25.0, tailwindcss 4.3.5, vitest 5.1.2, next-intl 4.17.5. Check compatibility and pin them in Milestone 1.

@@ -1,10 +1,10 @@
 # Product
 
-Status: the candidate journey up to step 5 is built (Milestone 2). The original brief is [BUILD_PROMPT.md](BUILD_PROMPT.md). Where this file differs from it, [DECISIONS.md](DECISIONS.md) says why.
+Status: the candidate journey up to step 5 is built, by text and by voice (Milestones 2 and 3). The founder moved the first market from Pakistan to Dubai on 24 December 2026. The original brief is [BUILD_PROMPT.md](BUILD_PROMPT.md). Where this file differs from it, [DECISIONS.md](DECISIONS.md) says why.
 
 ## What we are building
 
-HiringInPak introduces people to jobs in Pakistan through two AI agents. **Sana** gets to know a candidate through conversation and brings them a few roles that fit. **Bilal** turns an employer's need into a clear brief and returns a short, reasoned shortlist. A person reviews every match, and nobody is introduced until both sides agree.
+HiringInDubai (a working name) introduces people to jobs in Dubai through two AI agents. **Sana** gets to know a candidate through conversation and brings them a few roles that fit. **Bilal** turns an employer's need into a clear brief and returns a short, reasoned shortlist. A person reviews every match, and nobody is introduced until both sides agree.
 
 Three promises decide our trade-offs:
 
@@ -16,11 +16,11 @@ Three promises decide our trade-offs:
 
 | | In scope | Out of scope for now |
 |---|---|---|
-| Candidates | Software, data, product and design; 1 to 8 years' experience; Karachi, Lahore, Islamabad/Rawalpindi or remote | Blue-collar and domestic work |
-| Employers | Pakistani software houses and startups; foreign companies hiring people who stay in Pakistan | Jobs requiring relocation abroad |
-| Services | Matching, introductions, status tracking | Payroll, employer of record, native apps, scraping |
+| Candidates | Software, data, product and design; 1 to 8 years' experience; already in the UAE | Blue-collar and domestic work; helping people abroad move to the UAE; roles reserved for UAE nationals, until a lawyer advises |
+| Employers | Startups, technology teams and agencies hiring in Dubai and nearby emirates | Jobs outside the UAE |
+| Services | Matching, introductions, status tracking | Visas, payroll, employer of record, native apps, scraping |
 
-The 1 to 8 years is a focus for finding users, not an eligibility rule. The code must not turn anyone away for having more or less, because that would act as an age filter.
+The 1 to 8 years is a focus for finding users, not an eligibility rule. The code must not turn anyone away for having more or less, because that would act as an age filter. People outside the UAE can build a profile too. It records that they are not here yet.
 
 ## Candidate journey
 
@@ -28,7 +28,7 @@ The 1 to 8 years is a focus for finding users, not an eligibility rule. The code
 |---|---|---|
 | 1. Arrive | Sana introduces herself as an AI and asks her first question | No sign-up |
 | 2. Consent | A short notice says what is stored and who sees it. One tap accepts | Nothing is stored before this tap |
-| 3. Talk | One question at a time, by text, and by voice from Milestone 3. A CV is optional | Can stop and resume |
+| 3. Talk | One question at a time, by call or by text, in any mix of languages. A CV is optional | Can stop and resume |
 | 4. Save | Once there is something worth saving, Sana asks for an email | Needed to resume on another device |
 | 5. Review | The candidate reads, corrects and approves the profile and the quotes behind it | No matching before approval |
 | 6. Offer | A role with the company name, reasons, an honest concern, salary range and arrangement | At most 3 open offers at once |
@@ -38,9 +38,9 @@ The 1 to 8 years is a focus for finding users, not an eligibility rule. The code
 
 At any time, without contacting us, a candidate can pause, block a company, export everything or delete everything.
 
-**What Sana needs to learn:** work done and personal contribution; skills with evidence; what they want next; expected salary, with currency and gross or net; notice period; working arrangement; areas they can work in; shift hours; transport and benefits that matter; companies to avoid.
+**What Sana needs to learn:** work done and personal contribution; skills with evidence; what they want next; expected salary in dirhams, and whether that is the full package or only basic pay; notice period; working arrangement; areas they can work in; whether they are in the UAE and need a visa sponsor; shift hours; benefits that matter; companies to avoid.
 
-**What Sana does not ask:** current salary, CNIC, age, marital status, religion, family plans or home address. If someone volunteers one of these, it does not enter the profile.
+**What Sana does not ask:** current salary, ID or passport numbers, nationality, which visa they have or whose it is, age, marital status, religion, family plans or home address. If someone volunteers one of these, it does not enter the profile.
 
 ## Employer journey
 
@@ -56,7 +56,7 @@ At any time, without contacting us, a candidate can pause, block a company, expo
 | 8. Introduction | Names and contacts released | |
 | 9. Track | Introduced, interviewing, offer, hired, closed | Closing needs a reason, and the candidate is told |
 
-Bilal does not accept requirements about gender, age, religion, marital status or similar. He says so plainly and asks what the job needs. Roles requiring relocation outside Pakistan are blocked.
+Bilal does not accept requirements about nationality, gender, age, religion, marital status or similar. He says so plainly and asks what the job needs. Job ads here often name a nationality, so he will hear this a lot.
 
 Because candidates are asked first, a shortlist takes days, not minutes. Bilal must tell employers this at the start.
 
@@ -98,7 +98,7 @@ Changed by the founder on 24 December 2026. The brief's original order had voice
 |---|---|---|
 | 1 | Foundation | Built |
 | 2 | Sana by text | Built, awaiting review |
-| 3 | Sana by voice, in the browser | Next |
+| 3 | Sana by voice, in the browser | Built, awaiting review |
 | 4 | Bilal by text | |
 | 5 | Matching and introductions, then the first launch | |
 | 6 | WhatsApp | |

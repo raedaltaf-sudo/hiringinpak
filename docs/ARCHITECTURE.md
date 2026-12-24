@@ -19,7 +19,9 @@ flowchart LR
   W --> M[Email provider]
 ```
 
-WhatsApp and voice will be added as channels that feed the same conversation engine.
+Voice feeds the same conversation engine, and WhatsApp will too.
+
+**A call.** The browser records until the person pauses, then sends the sound to `/api/voice/listen`, which returns words. Those go to `/api/talk` like any typed message, marked as a call. Sana answers first, and her finished sentences are read aloud through `/api/voice/speak` while the rest is still being written. Her notes are saved while the person is listening. With `VOICE_PROVIDER=browser` the phone's own speech does the listening and speaking instead.
 
 ### Planned code layout
 
@@ -67,7 +69,7 @@ No tool approves a profile or brief, answers an offer, accepts a candidate or re
 ## CV reading
 
 1. Check the file type by content and limit it to 5 MB. The file stays in memory and is never stored.
-2. For PDF and DOCX, extract the text on our server and remove CNIC numbers, phone numbers, email addresses and labelled personal lines (father's name, religion, marital status, date of birth, address) **before** any text goes to the model.
+2. For PDF and DOCX, extract the text on our server and remove identity numbers (Emirates ID, CNIC, Aadhaar), phone numbers, email addresses and labelled personal lines (father's name, religion, marital status, date of birth, address) **before** any text goes to the model.
 3. Photos must go to the model to be read, so it sees whatever is on the page. The upload screen says this. Hidden data such as location is removed first, and the same clean-up runs on the text that comes back.
 4. The text is something for Sana to ask about. Facts taken from it are marked "From your CV".
 5. The text is deleted once the profile is approved, or after 7 days.
@@ -156,7 +158,7 @@ stateDiagram-v2
 
 ## Matching
 
-1. **Filters, in SQL.** Active, approved and consented; verified company; no block; salary overlap; arrangement and area; shift; able to work in Pakistan without sponsorship. An unknown value passes and is flagged, never treated as a failure.
+1. **Filters, in SQL.** Active, approved and consented; verified company; no block; salary overlap; arrangement and area; shift; in the UAE, and whether the employer will sponsor a visa. An unknown value passes and is flagged, never treated as a failure.
 2. **Retrieval, up to 50.** Structured skill and experience matching with aliases, plus Postgres text search. Vector search plugs in behind the same interface when volume needs it (decision 8).
 3. **Assessment.** The model receives the approved profile, evidence and brief, with no identity details. For each requirement it returns met, partly met, not met or unknown, with evidence IDs. Our code rejects a "met" or "partly met" with no valid evidence.
 4. **Score.** Our code calculates it from those results. The model does not choose the number.
@@ -165,7 +167,7 @@ stateDiagram-v2
 
 Salary and shift conflicts are never described to an employer as weaknesses of the person. University names and CGPA are not sent to the assessor.
 
-**Anonymised cards.** Names, contact details, employer names, universities, links and unusual project names are removed. An employer becomes a description such as "a mid-sized fintech in Lahore". The candidate sees this card and can remove anything that could identify them.
+**Anonymised cards.** Names, contact details, employer names, universities, links and unusual project names are removed. An employer becomes a description such as "a mid-sized fintech in Dubai". The candidate sees this card and can remove anything that could identify them.
 
 **Decline reasons.** An employer's reason can adjust the brief only if it relates to the job and the employer confirms the change. Reasons mentioning a protected characteristic are ignored and flagged to an admin.
 
@@ -204,7 +206,7 @@ These are defaults to confirm with a lawyer.
 | CV text | Until approval, at most 7 days |
 | Unsaved anonymous conversations | 30 days without activity |
 | Conversations and profiles | Until deleted; reminder after 12 months without activity |
-| Voice recordings, later | Deleted after transcription unless the person opts in |
+| Voice recordings | Never stored by us. The voice service may keep them under its own terms |
 
 Deletion is a job that removes files, transcripts, profile, evidence, search data and identity, then checks nothing is left. Frozen cards and match records lose everything about the person. Employers are told to delete what they received after an introduction. Backups and the AI provider's own retention period need to be stated in the privacy notice.
 

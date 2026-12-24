@@ -1,5 +1,7 @@
 # Build prompt: HiringInPak
 
+> The founder has since changed the first market to Dubai and moved voice to third. This is the original brief, kept as written. [DECISIONS.md](DECISIONS.md) and [PRODUCT.md](PRODUCT.md) win where they differ.
+
 Paste everything below the line into a new Claude Code session opened on this repository.
 
 ---

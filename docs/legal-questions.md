@@ -1,49 +1,50 @@
-# Questions for a lawyer and accountant
+# Questions for a lawyer and accountant in the UAE
 
-This is a list of questions, not legal advice. "We assume" describes what the design does until you have an answer. Questions marked **before launch** should be settled before real people use the product.
+This is a list of questions, not legal advice. I could not open UAE government or law firm pages while writing it, so the background comes from search summaries. Treat every statement of law here as something to confirm. Questions marked **before launch** should be settled before real people use the product.
 
 ## Recruitment licensing
 
-1. **Before launch.** Does introducing candidates to employers inside Pakistan need a licence or registration, federally or in Sindh, Punjab, Islamabad or Khyber Pakhtunkhwa? I found no clear answer.
-2. **Before launch.** Is a person who stays in Pakistan and works remotely for a foreign company "overseas employment" under the Emigration Ordinance 1979? We assume not. If it is, foreign employers are out of scope until we are licensed. Recruitment for work abroad goes through [licensed or state channels](https://beoe.gov.pk/faqs).
-3. What if a remote employee later relocates with the same employer? Could our fee be affected?
+1. **Before launch.** Do we need a licence from the Ministry of Human Resources and Emiratisation (MOHRE) to introduce candidates to employers? Several sources say that placing or mediating workers needs a private employment agency licence with a financial guarantee, and they [disagree on the amount](https://savvysetup.com/uae-staffing-recruitment-license/). I found nothing clear about an online platform.
+2. **Before launch.** Is a [free-zone licence](https://www.meydanfz.ae/activity-hub/on-line-employment-placement-agencies-license-in-dubai) enough if the employers are on the mainland?
+3. Who must own or manage a licensed agency, and does that affect who can be a founder?
+4. Can we ever include roles reserved for UAE nationals? [Private companies have hiring targets](https://gulfnews.com/uae/uae-urges-private-companies-to-meet-emiratisation-targets-by-december-31-1.500792770), but we do not ask nationality.
 
-*We assume:* roles requiring relocation are blocked.
+*We assume:* a demo with made-up people is fine, and real introductions are not until question 1 is answered.
 
 ## Privacy
 
-4. **Before launch.** What applies today to storing CVs, salaries and conversations? As of late 2026, the sources I found said the Personal Data Protection Bill [had not been enacted](https://chambers.com/practice-guides/guides/data-protection-privacy-2026/pakistan/law-and-practice).
-5. **Before launch.** Please review the wording and separation of our consents, in English and Urdu.
-6. **Before launch.** Can data be stored outside Pakistan and processed by an AI provider abroad? What must the notice say about that provider keeping data for a period?
-7. How long may or must we keep match, consent and invoice records after someone deletes their account?
-8. What must we do, and how quickly, after a data breach?
-9. When a foreign employer is covered by GDPR or UK GDPR, what is our role, and what contract do we need?
+5. **Before launch.** Can data be stored in Germany and processed by AI and voice companies in the United States? The federal law [limits transfers abroad](https://www.trade.gov/market-intelligence/united-arab-emirates-allows-cross-border-data-flows-personal-data), and its detailed rules were [reportedly still unpublished](https://itsecnow.com/regulators/pdpl-executive-regulations-2026) in December 2026.
+6. **Before launch.** Which privacy law applies to us: federal, or that of a free zone such as DIFC or ADGM? DIFC also has rules on AI.
+7. **Before launch.** Please review the wording and separation of our consents, in English and Arabic.
+8. How long may or must we keep match, consent and invoice records after someone deletes their account?
+9. What must we do, and how quickly, after a data breach?
+
+## Voice
+
+10. **Before launch.** Does a spoken conversation between a person and our AI in a browser count as a regulated internet call? [Internet calling needs a licence](https://intelligence.dlapiper.com/telecoms/?c=AE) in the UAE. We assume that talking to software is different from connecting two people.
+11. **Before launch.** What consent is needed to send someone's voice to a transcription company that may keep it for a time?
 
 ## AI in hiring
 
-10. **Before launch.** Are the AI disclosures to candidates and employers sufficient? Our AI provider's [policy](https://www.anthropic.com/legal/aup) requires review by a qualified person and disclosure. Who counts as qualified, and what should we record?
-11. The EU classes recruitment AI as high-risk, with obligations now [due from 2 December 2027](https://www.gibsondunn.com/eu-ai-act-omnibus-agreement). Could we be covered when an EU company hires someone in Pakistan?
-12. Which discrimination laws apply to us as an intermediary, and are we liable for an employer's decision?
+12. **Before launch.** Are the AI disclosures to candidates and employers sufficient? Our AI provider's [policy](https://www.anthropic.com/legal/aup) requires review by a qualified person and disclosure. Who counts as qualified, and what should we record?
+13. The labour law [bans discrimination](https://www.mondaq.com/employee-rights-labour-relations/1783954/recruitment-obligations-under-uae-labour-law) by race, sex, religion, national origin and disability. What is our liability when an employer asks for a nationality or a gender? We refuse such requirements.
 
 ## Contracts and fees
 
-13. **Before launch.** Terms for candidates and employers, including our liability for a bad hire, a fake job or a missed introduction.
-14. When is the fee earned: signing, start date or end of the replacement period? How long after an introduction does a hire still count?
-15. How do we enforce it if an employer hires someone privately after our introduction?
-16. How should the replacement period and any refund be worded?
-17. Do we need an agreement about how employers use and delete candidate details?
+14. **Before launch.** Terms for candidates and employers, including our liability for a bad hire, a fake job or a missed introduction.
+15. Charging workers is reportedly banned. Does a success fee paid only by the employer meet every rule, and must it be stated anywhere?
+16. When is the fee earned: signing, start date or end of probation? How long after an introduction does a hire still count?
+17. How do we enforce it if an employer hires someone privately after our introduction?
+18. How should the replacement period and any refund be worded, given that probation can last six months?
 
 ## Tax and company
 
-18. **Before launch.** Which company will operate this, and is it registered for the services we will invoice?
-19. Which sales tax on services applies, given that employers may be in different provinces or abroad?
-20. Will employers withhold tax from our invoices, at what rate, and how should invoices show it?
-21. How do we invoice and receive money from foreign employers? Does it qualify for any export treatment?
+19. **Before launch.** Which company will operate this, and where should it be set up?
+20. When must we register for VAT and corporate tax, and how should invoices show them?
 
 ## Trust and safety
 
-22. **Before launch.** What evidence should we collect to verify an employer, and may we store it?
-23. What must we do when someone reports a scam, harassment or a threat?
-24. Do we need a minimum age? We assume 18.
-25. For voice, later: what consent is needed to record or transcribe a call?
-26. Can we use the names HiringInPak, Sana and Bilal? Please check trademarks.
+21. **Before launch.** What evidence should we collect to verify an employer, such as a trade licence, and may we store it?
+22. What must we do when someone reports a scam, harassment or a threat? Fake visa fees are likely to be a common one.
+23. Do we need a minimum age? We assume 18.
+24. Can we use the names HiringInDubai, Sana and Bilal? Please check trademarks, and whether a business name may contain "Dubai".

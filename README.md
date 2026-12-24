@@ -1,10 +1,10 @@
-# HiringInPak
+# HiringInDubai
 
-An AI recruitment platform for Pakistan. Sana works for candidates, Bilal works for employers, and nobody is introduced until both sides agree.
+An AI recruitment platform for Dubai. The repository keeps its first name, `hiringinpak`. Sana works for candidates, Bilal works for employers, and nobody is introduced until both sides agree.
 
-**Working today (Milestones 1 and 2):** talking to Sana by text without signing up, adding a CV, checking and approving the profile she writes, saving with an email, downloading or deleting everything, employer accounts, and a two-factor admin area. Voice comes next. Matching does not exist yet.
+**Working today (Milestones 1 to 3):** calling Sana or typing to her without signing up, adding a CV, checking and approving the profile she writes, saving with an email, downloading or deleting everything, employer accounts, and a two-factor admin area. Matching does not exist yet.
 
-Without an AI key, a scripted **test AI** answers. It proves the app works and shows nothing about how good Sana is.
+Without keys, a scripted **test AI** answers and a **test voice** hears the same sentence whatever you say. They prove the app works and show nothing about how good Sana is.
 
 ## Run it on your computer
 
@@ -42,7 +42,18 @@ pnpm local:admin you@example.com
 
 This costs money. Get a key from the [Claude Console](https://platform.claude.com), then set `AI_PROVIDER=claude` and the lines under it from `.env.example` in `.env.local`, and restart the app. All AI use stops for the day at `AI_DAILY_LIMIT_USD`. Never commit `.env.local`.
 
-`pnpm eval` runs made-up conversations in English, Urdu and Roman Urdu and checks what Sana saved and said. Run it after changing her instructions or the model.
+`pnpm eval` runs made-up conversations in English, Arabic, Hindi and Urdu and checks what Sana saved and said. Run it after changing her instructions or the model.
+
+## Use real voices
+
+Set `VOICE_PROVIDER` in `.env.local`, then restart the app.
+
+| Setting | What you hear |
+|---|---|
+| `browser` | The speech built into Chrome or Safari. Free, no key |
+| `elevenlabs` | Much better voices and listening. Costs money, and needs `ELEVENLABS_API_KEY` and `VOICE_ID` |
+
+`demo/index.html` is a separate page for showing Sana on a phone through claude.ai. See decision 26.
 
 ## Checks
 

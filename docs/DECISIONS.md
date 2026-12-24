@@ -12,7 +12,7 @@ Newest at the bottom. **Accepted** means I went ahead under the brief. **Needs f
 | 6 | Original CVs are deleted | Accepted |
 | 7 | Agents run in our app and act with the user's permissions | Accepted |
 | 8 | No vector search at first | Accepted by founder |
-| 9 | Data hosted in Singapore | Accepted by founder |
+| 9 | Data hosted in Singapore | Replaced by 23 |
 | 10 | Email sign-in first, phone later | Accepted |
 | 11 | Background jobs live in Postgres | Accepted |
 | 12 | Discriminatory requirements are refused | Accepted |
@@ -24,6 +24,12 @@ Newest at the bottom. **Accepted** means I went ahead under the brief. **Needs f
 | 18 | Our code checks every quote and salary | Accepted |
 | 19 | Sana remembers words, not her own reasoning | Accepted |
 | 20 | An email that already has an account is not revealed | Accepted |
+| 21 | Dubai first | Decided by founder |
+| 22 | We ask about sponsorship, never nationality or visa type | Accepted |
+| 23 | Demo data hosted in Frankfurt | **Needs founder** |
+| 24 | Voice takes turns, and our server never keeps the sound | Accepted |
+| 25 | On a call, Sana speaks first and writes notes after | Accepted |
+| 26 | A separate demo page with real Claude | Accepted |
 
 ## 1. A person reviews every match, permanently
 
@@ -128,6 +134,38 @@ Each turn sends the conversation as plain text plus the current profile. Her pri
 ## 20. An email that already has an account is not revealed
 
 If someone saves a conversation with an email that already has an account, we show the same screen and email a normal sign-in code. Otherwise an employer could type an employee's email and learn that they are job hunting. With the code, the conversation moves into that account if it has none. If it has one, the older one is kept and we say so.
+
+## 21. Dubai first
+
+The founder chose Dubai over Pakistan as the first market. Salaries are in dirhams or US dollars. "Gross or net" is replaced by "full package or basic pay", because packages here are usually split and the end-of-service payment is worked out from basic pay. The product's working name is now HiringInDubai; the repository keeps its old name. Where [BUILD_PROMPT.md](BUILD_PROMPT.md) mentions Pakistan, this decision wins.
+
+*Cost:* recruiting in the UAE is likely to need a licence. See [legal-questions.md](legal-questions.md), question 1, before inviting real people.
+
+## 22. We ask about sponsorship, never nationality or visa type
+
+An employer needs to know whether they must sponsor a visa. Which visa someone has can reveal that they are married, whose spouse they are, or where they are from. So Sana records only "needs an employer to sponsor it" or "has one that does not depend on the job", and whether they are in the UAE. The database accepts nothing else. Nationality lines are also removed from CVs, where they are common here.
+
+## 23. Demo data hosted in Frankfurt
+
+Singapore was chosen for Pakistan. From what I could find, Supabase has no region in the Middle East. I suggest Frankfurt for a demo with made-up people. For real people this needs an answer to legal question 5, and we should measure speed from Dubai. Supabase's shared address has been reported blocked in the UAE, but only our server uses it, never the person's phone.
+
+## 24. Voice takes turns, and our server never keeps the sound
+
+The browser notices when someone stops talking, sends that turn, and plays the answer. Live two-way audio would feel quicker, but needs a second service that holds the conversation, outside our checks on quotes, identity numbers and limits. People interrupt with a button, because phones on loudspeaker hear Sana's own voice.
+
+ElevenLabs is the voice service because it covers listening and speaking in English, Arabic, Hindi and Urdu. Its option to keep nothing is only for enterprise customers, so the consent notice names it. Without a key, the phone's own speech is used, which is free but worse with names and mixed languages.
+
+*Limit:* a pause of 1.5 seconds ends a turn. That number is a guess until we hear real people.
+
+## 25. On a call, Sana speaks first and writes notes after
+
+In writing she saves notes before replying. On a call that silence would feel broken, so the reply comes first and a second request saves the notes. If that fails, the next turn sees the whole conversation and saves what is missing.
+
+*Cost:* at least two requests to Claude for each turn on a call.
+
+## 26. A separate demo page with real Claude
+
+`demo/index.html` is a small copy of the call that runs as a private page on claude.ai, using the viewer's own Claude plan. It exists so the founder can show Sana on a phone before the real app is online. It has its own shorter copy of her instructions, no database and no account. It is not the product, and can be deleted once the app is online.
 
 ## Pinned tools
 

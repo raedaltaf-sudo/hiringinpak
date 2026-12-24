@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { env } from "@/config/env";
 import { SiteFooter, SiteHeader } from "@/components/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,6 +27,8 @@ export default function Privacy() {
               <p className="mt-3">{t(key)}</p>
             </section>
           ))}
+          <h2>{t("voiceTitle")}</h2>
+          <p>{t(env().VOICE_PROVIDER === "browser" ? "voiceBrowser" : "voiceService")}</p>
         </div>
       </main>
       <SiteFooter />

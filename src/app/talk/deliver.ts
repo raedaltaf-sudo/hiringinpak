@@ -1,4 +1,5 @@
-export type Unsent = { id: string; body: string };
+/** `call` marks words spoken on a call, so the reply is written to be heard. */
+export type Unsent = { id: string; body: string; call?: boolean };
 export type Problem = "failed" | "limit" | "full" | "stale" | "employer";
 export type Delivery =
   | { type: "saved" } | { type: "text"; text: string } | { type: "restart" } | { type: "offline" }
@@ -15,7 +16,7 @@ export async function* deliver(message: Unsent, agree: string | undefined, { fet
   for (let attempt = 0; ; attempt++) {
     try {
       const response = await fetch("/api/talk", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, body: message.body, agree }),
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, body: message.body, agree, call: message.call }),
       });
       if (response.ok) {
         for await (const event of lines(response.body!)) {

@@ -9,28 +9,30 @@ const usage = { model: "fake", input: 0, cached: 0, output: 0, costMicros: 0 };
  */
 export const fakeAi: AiProvider = {
   name: "fake",
-  async *converse({ turns, tools }) {
+  async *converse({ turns, tools, stage }) {
+    const save = (name: string, input: unknown) => (stage === "reply" ? null : callTool(tools, name, input));
     const said = turns.filter((turn) => turn.from === "person").map((turn) => turn.text);
     const latest = said.at(-1) ?? "";
     const quote = latest.slice(0, 300).trim();
-    const amount = /lac|lakh|\dk\b/i.test(latest) ? parseAmounts(latest)[0] : undefined;
+    const amount = /lac|lakh|\dk\b|aed|dirham/i.test(latest) ? parseAmounts(latest)[0] : undefined;
     if (amount) {
-      await callTool(tools, "save_preferences", {
-        salary: { min: amount, max: null, currency: "PKR", period: "month", basis: "unknown", quote },
+      await save("save_preferences", {
+        salary: { min: amount, max: null, currency: "AED", period: "month", basis: "unknown", quote },
       });
     } else {
-      await callTool(tools, "save_facts", { facts: [{ kind: said.length === 1 ? "experience" : "skill", statement: quote, quote }] });
+      await save("save_facts", { facts: [{ kind: said.length === 1 ? "experience" : "skill", statement: quote, quote }] });
     }
     const script = [
       "What part of that did you do yourself?",
-      "What would you like to earn next? Try “3.5 lac”.",
+      "What would you like to earn next? Try “25k”.",
       "Which tools do you use most?",
     ];
     let next = script[said.length - 1];
     if (!next) {
-      await callTool(tools, "finish_profile", { headline: "Test profile", summary: "Written by the test AI from your own words." });
+      await save("finish_profile", { headline: "Test profile", summary: "Written by the test AI from your own words." });
       next = "That is enough for a profile. Check it, and change anything you like.";
     }
+    if (typeof stage === "object") return { outcome: "ok", usage };
     for (const [i, word] of `[test reply] You said: ${quote}\n\n${next}`.split(" ").entries()) yield i ? ` ${word}` : word;
     return { outcome: "ok", usage };
   },

@@ -20,5 +20,6 @@ const kept = existsSync(".env.local")
   ? readFileSync(".env.local", "utf8").split("\n").filter((line) => line && !Object.keys(values).some((key) => line.startsWith(`${key}=`)))
   : [];
 if (!kept.some((line) => line.startsWith("AI_PROVIDER="))) kept.push("AI_PROVIDER=fake");
+if (!kept.some((line) => line.startsWith("VOICE_PROVIDER="))) kept.push("VOICE_PROVIDER=fake");
 writeFileSync(".env.local", [...Object.entries(values).map(([k, v]) => `${k}=${v}`), ...kept].join("\n") + "\n");
 console.log("\nReady. Settings are in .env.local.\n  App:    pnpm dev, then http://127.0.0.1:3000\n  Emails: http://127.0.0.1:54324\n");

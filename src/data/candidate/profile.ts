@@ -31,7 +31,7 @@ export async function notesFor(db: Client) {
     facts: profile?.items.map(({ kind, body }) => ({ kind, statement: body })) ?? [],
     preferences: p && {
       salary: p.salary_min_minor && { min: p.salary_min_minor / 100, max: p.salary_max_minor! / 100, currency: p.salary_currency, period: p.salary_period, basis: p.salary_basis },
-      notice_days: p.notice_days, arrangements: p.arrangements, areas: p.areas, shifts: p.shifts, other: p.other,
+      notice_days: p.notice_days, arrangements: p.arrangements, areas: p.areas, shifts: p.shifts, other: p.other, visa: p.visa, in_uae: p.in_uae,
     },
     blocked_companies: blocks.data!.map((b) => b.company_name),
     private_notes: notes.data!.map((n) => n.body),

@@ -14,4 +14,4 @@ export function withBrand<T>(value: T): T {
   return value;
 }
 
-export default getRequestConfig(async () => ({ locale, messages: withBrand(messages), timeZone: "Asia/Karachi" }));
+export default getRequestConfig(async () => ({ locale, messages: withBrand(messages), timeZone: "Asia/Dubai" }));

@@ -7,13 +7,18 @@ import type { Tool } from "@/providers/ai";
 export const kinds = ["experience", "skill", "education", "goal", "language"] as const;
 export const arrangements = ["remote", "hybrid", "office"] as const;
 export const shifts = ["day", "uk_hours", "us_hours", "night"] as const;
+export const currencies = ["AED", "USD"] as const;
+/** The whole monthly package, or only the basic pay that the end-of-service payment is worked out from. */
+export const bases = ["total", "basic", "unknown"] as const;
+export const visas = ["needs_sponsor", "own_visa"] as const;
 
 export type Fact = { kind: (typeof kinds)[number]; body: string; quote: string | null; source: "conversation" | "cv" | "candidate" };
 export type Preferences = {
   salary_min_minor: number | null; salary_max_minor: number | null;
-  salary_currency: "PKR" | "USD" | null; salary_period: "month" | "year" | "hour" | null;
-  salary_basis: "net" | "gross" | "unknown" | null; salary_quote: string | null;
+  salary_currency: (typeof currencies)[number] | null; salary_period: "month" | "year" | "hour" | null;
+  salary_basis: (typeof bases)[number] | null; salary_quote: string | null;
   notice_days: number | null; arrangements: string[]; areas: string[]; shifts: string[]; other: string | null;
+  visa: (typeof visas)[number] | null; in_uae: boolean | null;
 };
 
 /** Where Sana's notes go: the database, or memory when we evaluate her. */
@@ -68,16 +73,18 @@ export function sanaTools(notebook: Notebook, said: string[], cv: string | null)
       description: "Save what the person wants next. Include only what they have told you, and leave the rest out.",
       schema: z.object({
         salary: z.object({
-          min: z.number().int().positive().max(1e9).describe("Whole rupees or dollars. '3.5 lac' is 350000."),
+          min: z.number().int().positive().max(1e9).describe("Whole dirhams or dollars. '25k' is 25000."),
           max: z.number().int().positive().max(1e9).nullable().describe("Only if they gave a range."),
-          currency: z.enum(["PKR", "USD"]),
+          currency: z.enum(currencies),
           period: z.enum(["month", "year", "hour"]),
-          basis: z.enum(["net", "gross", "unknown"]).describe("net is what reaches their account. Use unknown until they say."),
+          basis: z.enum(bases).describe("total is the full package with housing and transport. basic is basic pay only. Use unknown until they say."),
           quote,
         }).optional().describe("The salary they want next. Never their current salary."),
         notice_days: z.number().int().min(0).max(365).optional(),
         arrangements: z.array(z.enum(arrangements)).max(3).optional(),
         areas: z.array(z.string().min(2).max(60)).max(20).optional().describe("Cities or areas they can work in. Never their home address."),
+        in_uae: z.boolean().optional().describe("Whether they are in the UAE now."),
+        visa: z.enum(visas).optional().describe("needs_sponsor if an employer would have to provide their visa, own_visa if they have one that does not depend on the job. Never record which kind, or whose."),
         shifts: z.array(z.enum(shifts)).max(4).optional(),
         other: z.string().min(2).max(600).optional().describe("Transport, benefits or anything else about the job that matters to them. Nothing about family, health, religion or identity."),
       }),

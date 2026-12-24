@@ -33,7 +33,7 @@ const outcomeOf = (reason: string | null): Outcome =>
 export const claudeAi: AiProvider = {
   name: "claude",
 
-  async *converse({ instructions, cv, turns, notes, tools, signal }) {
+  async *converse({ instructions, cv, turns, notes, tools, stage, signal }) {
     const { AI_CONVERSATION_MODEL: model, AI_CONVERSATION_PRICE: price } = env();
     const usage: Usage = { model, input: 0, cached: 0, output: 0, costMicros: 0 };
     const last = turns.length - 1;
@@ -44,6 +44,7 @@ export const claudeAi: AiProvider = {
         ...(i === 0 && cv ? [{ type: "text" as const, text: asData("cv", cv) }] : []),
         { type: "text" as const, text: turn.text, ...(i === last ? cache : {}) },
         ...(i === last ? [{ type: "text" as const, text: asData("profile_so_far", JSON.parse(notes)) }] : []),
+        ...(i === last && stage ? [{ type: "text" as const, text: asData("call", stage === "reply" ? { now: "reply" } : { now: "notes", you_just_said: stage.notes }) }] : []),
       ],
     }));
     let wrote = false;
@@ -58,12 +59,14 @@ export const claudeAi: AiProvider = {
         tools: tools.map(({ name, description, schema }) => ({
           name, description, input_schema: z.toJSONSchema(schema) as Anthropic.Beta.Messages.BetaTool.InputSchema,
         })),
+        // The list of tools stays the same, so it is still reused from the cache.
+        ...(stage === "reply" ? { tool_choice: { type: "none" as const } } : {}),
         messages,
       }, { signal });
 
       let newPart = wrote;
       for await (const event of stream) {
-        if (event.type !== "content_block_delta" || event.delta.type !== "text_delta" || !event.delta.text) continue;
+        if (event.type !== "content_block_delta" || event.delta.type !== "text_delta" || !event.delta.text || typeof stage === "object") continue;
         yield newPart ? `\n\n${event.delta.text}` : event.delta.text;
         newPart = false;
         wrote = true;

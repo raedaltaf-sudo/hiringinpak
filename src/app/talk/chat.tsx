@@ -1,11 +1,14 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
 import type en from "@/messages/en.json";
+import { Call } from "./call";
 import { deliver, type Delivery, type Problem, type Unsent } from "./deliver";
+import { browserCanCall, browserSound, deviceCanRecord, serviceSound, type Sound } from "./sound";
 
 /** Change this when the notice changes, so we know which wording people agreed to. */
-const NOTICE = "talk-1";
+const NOTICE = "talk-2";
 const STORE = "unsent-message";
 
 type Message = { id: string; author: "candidate" | "agent"; body: string };
@@ -50,8 +53,8 @@ const store = {
   write(message: Unsent | null) { try { if (message) localStorage.setItem(STORE, JSON.stringify(message)); else localStorage.removeItem(STORE); } catch { /* Private browsing. */ } },
 };
 
-export function Chat({ initial, started, ready, unsaved, text, notice }: {
-  initial: Message[]; started: boolean; ready: boolean; unsaved: boolean; text: typeof en.talk; notice: React.ReactNode;
+export function Chat({ initial, started, ready, unsaved, voice, text, notice }: {
+  initial: Message[]; started: boolean; ready: boolean; unsaved: boolean; voice: "service" | "browser"; text: typeof en.talk; notice: React.ReactNode;
 }) {
   const [state, dispatch] = useReducer(reduce, { messages: initial, started, ready, pending: null, reply: "", status: "idle" });
   const [draft, setDraft] = useState("");
@@ -60,14 +63,37 @@ export function Chat({ initial, started, ready, unsaved, text, notice }: {
   const end = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
 
-  const send = useCallback(async (message: Unsent) => {
+  const agree = `${NOTICE}-${voice}`;
+  const send = useCallback(async (message: Unsent, on?: (event: Delivery) => void) => {
     dispatch({ type: "send", message });
-    for await (const event of deliver(message, NOTICE, { fetch: (...args) => fetch(...args), pause, newId: () => crypto.randomUUID() })) {
+    for await (const event of deliver(message, agree, { fetch: (...args) => fetch(...args), pause, newId: () => crypto.randomUUID() })) {
       if (event.type === "saved" || event.type === "done") store.write(null);
       if (event.type === "renamed") store.write({ ...message, id: event.id });
       dispatch(event);
+      on?.(event);
     }
-  }, []);
+  }, [agree]);
+
+  const router = useRouter();
+  const [call, setCall] = useState<{ sound: Sound; opening: string; greeting: boolean } | null>(null);
+  // Null until the page is running, because only the browser knows.
+  const canCall = useSyncExternalStore(() => () => {}, () => (voice === "service" ? deviceCanRecord() : browserCanCall()), () => null);
+  const spoken = useRef<{ body: string; id: string } | null>(null);
+  /** The same words sent again keep their id, so they are never answered twice. */
+  const sendSpoken = useCallback((body: string, on: (event: Delivery) => void) => {
+    if (spoken.current?.body !== body) spoken.current = { body, id: crypto.randomUUID() };
+    const message = { ...spoken.current, call: true };
+    store.write(message);
+    return send(message, (event) => {
+      if (event.type === "renamed") spoken.current = { body, id: event.id };
+      if (event.type === "done") spoken.current = null;
+      on(event);
+    });
+  }, [send]);
+  function startCall() {
+    const last = state.messages.findLast((m) => m.author === "agent");
+    setCall({ sound: voice === "service" ? serviceSound() : browserSound(), opening: last?.body ?? text.greeting, greeting: !last });
+  }
 
   // Carries on where the last visit stopped: a message that never left this device, or one still without an answer.
   const resumed = useRef(false);
@@ -146,6 +172,20 @@ export function Chat({ initial, started, ready, unsaved, text, notice }: {
         )}
       </div>
 
+      {call && (
+        <Call
+          {...call} agree={agree} ready={state.ready} text={text} send={sendSpoken}
+          onEnd={(review) => { setCall(null); if (review) router.push("/profile"); }}
+        />
+      )}
+      {!state.started && !pending && (
+        <section className="mb-5 rounded-panel bg-white p-5 ring-1 ring-line">
+          <button className="btn w-full text-lg" disabled={!canCall} onClick={startCall}>{text.call.agreeStart}</button>
+          {canCall === false && <p className="mt-2">{text.call.cannot}</p>}
+          <p className="mt-3 text-sm text-soft">{notice}</p>
+        </section>
+      )}
+
       <div className="sticky bottom-0 -mx-5 border-t border-line bg-paper px-5 pt-3 pb-4">
         {unsaved && said >= 3 && !state.ready && (
           <p className="mb-3 text-sm">{text.saveHelp} <Link href="/sign-in?next=talk" className="link">{text.save}</Link></p>
@@ -153,7 +193,7 @@ export function Chat({ initial, started, ready, unsaved, text, notice }: {
         <form onSubmit={onSubmit}>
           <label htmlFor="message" className="sr-only">{text.message}</label>
           <textarea
-            id="message" ref={box} rows={2} maxLength={4000} dir="auto" value={draft} placeholder={text.message}
+            id="message" ref={box} rows={2} maxLength={4000} dir="auto" value={draft} placeholder={state.started ? text.message : text.call.orType}
             className="field field-sizing-content max-h-40 resize-none placeholder:text-soft"
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
@@ -161,10 +201,10 @@ export function Chat({ initial, started, ready, unsaved, text, notice }: {
               if (keyboard && event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) onSubmit(event);
             }}
           />
-          {!state.started && <p className="mt-2 text-sm text-soft">{notice}</p>}
           {cvOpen && cv !== "busy" && <p id="cv-help" className="mt-2 text-sm text-soft">{text.cvHelp}</p>}
           <div className="mt-2 flex flex-row-reverse items-center justify-between gap-4">
             <button className="btn" disabled={!draft.trim() || Boolean(pending) || cv === "busy"}>{state.started ? text.send : text.agreeSend}</button>
+            {state.started && canCall && <button type="button" className="btn btn-quiet" disabled={Boolean(pending) || cv === "busy"} onClick={startCall}>{text.call.start}</button>}
             {state.started && <CvButton text={text} busy={cv === "busy"} disabled={Boolean(pending)} open={cvOpen} onOpen={setCvOpen} onFile={addCv} />}
           </div>
           <div role="alert">{cv !== "idle" && cv !== "busy" && <p className="mt-2 border-s-4 border-madder ps-3 text-madder">{text.cvErrors[cv]}</p>}</div>

@@ -14,6 +14,9 @@ const limits = {
   "start:ip": [100, HOUR],
   "message:user": [120, HOUR],
   "cv:user": [10, HOUR],
+  "hear:user": [240, HOUR],
+  "say:user": [900, HOUR],
+  "greeting:ip": [60, HOUR],
   "admin-code:user": [10, HOUR / 4],
 } as const;
 

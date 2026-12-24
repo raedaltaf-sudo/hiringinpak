@@ -9,7 +9,7 @@ function setup(said: string[], cv: string | null = null) {
   return { calls, use: async (name: string, input: unknown) => (await callTool(tools, name, input)).text };
 }
 const fact = (statement: string, quote: string) => ({ facts: [{ kind: "skill", statement, quote }] });
-const salary = (min: number, quote: string, max: number | null = null) => ({ salary: { min, max, currency: "PKR", period: "month", basis: "net", quote } });
+const salary = (min: number, quote: string, max: number | null = null) => ({ salary: { min, max, currency: "AED", period: "month", basis: "total", quote } });
 
 it("saves only what the person's words or CV support", async () => {
   const { calls, use } = setup(["Go mein likhta hoon"], "Kubernetes in production");
@@ -28,11 +28,11 @@ it("does not save personal details, even when quoted correctly", async () => {
 });
 
 it("does not save a salary that differs from what was said, or one found only in the CV", async () => {
-  const { calls, use } = setup(["3.5 lac chahiye", "3 se 4 lac"], "Salary 9 lac");
-  expect(await use("save_preferences", salary(3_500_000, "3.5 lac"))).toMatch(/does not match/);
-  expect(await use("save_preferences", salary(900_000, "9 lac"))).toMatch(/not in their messages/);
-  expect(await use("save_preferences", salary(350_000, "3.5 lac"))).toBe("Saved.");
-  expect(await use("save_preferences", salary(300_000, "3 se 4 lac", 400_000))).toBe("Saved.");
+  const { calls, use } = setup(["I want 25k", "between twenty and twenty five thousand"], "Salary 90k");
+  expect(await use("save_preferences", salary(250_000, "25k"))).toMatch(/does not match/);
+  expect(await use("save_preferences", salary(90_000, "90k"))).toMatch(/not in their messages/);
+  expect(await use("save_preferences", salary(25_000, "25k"))).toBe("Saved.");
+  expect(await use("save_preferences", salary(20_000, "between twenty and twenty five thousand", 25_000))).toBe("Saved.");
   expect(calls).toHaveLength(2);
 });
 

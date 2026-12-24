@@ -24,11 +24,11 @@ test("from the home page to an approved profile, losing the connection on the wa
   await page.goto("/");
   await page.getByRole("link", { name: "Talk to Sana" }).first().click();
   await expect(page.getByText("what are you working on these days")).toBeVisible();
-  await expect(page.getByText("If you agree, we store this conversation")).toBeVisible();
+  await expect(page.getByText("If you agree, we store the words of this conversation")).toBeVisible();
   expect((await context.cookies()).filter((c) => c.name.startsWith("sb-"))).toEqual([]);
   await expectSound(page);
 
-  await say(page, "Payments ka system maine khud design kiya tha");
+  await say(page, "I designed the payments system myself");
   await expect(answers(page)).toHaveCount(1);
   await expectSound(page);
 
@@ -38,7 +38,7 @@ test("from the home page to an approved profile, losing the connection on the wa
   await expectSound(page);
   await context.setOffline(false);
   await expect(answers(page)).toHaveCount(2);
-  await say(page, "3.5 lac chahiye, remote ya Gulberg");
+  await say(page, "25k, hybrid, Marina or Internet City");
   await expect(answers(page)).toHaveCount(3);
   await expect(page.getByText("This conversation is only on this device")).toBeVisible();
 
@@ -50,7 +50,7 @@ test("from the home page to an approved profile, losing the connection on the wa
   await page.getByRole("link", { name: "Check your profile" }).click();
 
   await expect(page.getByRole("heading", { name: "Your profile" })).toBeVisible();
-  await expect(page.getByText("PKR 350,000")).toBeVisible();
+  await expect(page.getByText("AED 25,000")).toBeVisible();
   await expect(page.getByText("You said:").first()).toBeVisible();
   await expectSound(page);
 
@@ -61,7 +61,7 @@ test("from the home page to an approved profile, losing the connection on the wa
 
   const line = page.getByRole("listitem").filter({ hasText: "Mostly Node and Postgres" });
   await line.getByText("Change", { exact: true }).click();
-  await line.getByLabel("Change this line").fill("Married, call 0300 1234567");
+  await line.getByLabel("Change this line").fill("Married, call 050 123 4567");
   await line.getByRole("button", { name: "Save" }).click();
   await expect(line.getByText("That was not saved")).toBeVisible();
   await line.getByLabel("Change this line").fill("Uses Node and Postgres daily");
@@ -114,7 +114,7 @@ test("a message sent just before the phone dies is answered once when the person
 
 test("reads a Word CV without keeping personal details, and rejects other files", async ({ page }) => {
   await page.goto("/talk");
-  await say(page, "Mera cnic 35202-1234567-8 hai");
+  await say(page, "My Emirates ID is 784-1991-1234567-1");
   await expect(answers(page)).toHaveCount(1);
   await page.getByRole("button", { name: "Add your CV" }).click();
   await expect(page.getByText("never keep the file")).toBeVisible();
@@ -124,7 +124,7 @@ test("reads a Word CV without keeping personal details, and rejects other files"
   await file.setInputFiles({ name: "cv.pdf", mimeType: "application/pdf", buffer: Buffer.from("MZ not a pdf") });
   await expect(page.getByText("We couldn’t find text in that file")).toBeVisible();
 
-  const paragraphs = ["Father's Name: Imran Khan", "CNIC: 35202-1234567-8", "ayesha@example.com", "Backend Engineer at a logistics company, built the dispatch system in Go"];
+  const paragraphs = ["Father's Name: Imran Khan", "Emirates ID: 784-1991-1234567-1", "Nationality: Jordanian", "ayesha@example.com", "Backend Engineer at a logistics company, built the dispatch system in Go"];
   const xml = `<w:document><w:body>${paragraphs.map((p) => `<w:p><w:r><w:t>${p}</w:t></w:r></w:p>`).join("")}</w:body></w:document>`;
   await file.setInputFiles({ name: "cv.docx", mimeType: "application/octet-stream", buffer: Buffer.from(zipSync({ "word/document.xml": strToU8(xml) })) });
   await expect(log(page).getByText("I’ve added my CV.", { exact: true })).toBeVisible();
@@ -132,7 +132,7 @@ test("reads a Word CV without keeping personal details, and rejects other files"
 
   const data = JSON.stringify(await page.evaluate(async () => (await fetch("/account/export")).json()));
   expect(data).toContain("built the dispatch system in Go");
-  for (const gone of ["1234567", "Imran", "ayesha@"]) expect(data).not.toContain(gone);
+  for (const gone of ["1234567", "Imran", "Jordanian", "ayesha@"]) expect(data).not.toContain(gone);
 });
 
 test("saving with an email that already has an account keeps the right conversation and reveals nothing early", async ({ page, browser }) => {

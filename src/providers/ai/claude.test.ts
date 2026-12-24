@@ -89,3 +89,41 @@ it("does not run a tool from an answer that was refused or cut off", async () =>
   }
   expect(ran).toBe(false);
 });
+
+it("on a call, speaks first without tools and then saves notes without speaking", async () => {
+  const { claudeAi } = await import("./claude");
+  const { speakThenNote } = await import("@/agents/sana/call");
+  const saved: unknown[] = [];
+  const save: Tool = { name: "save", description: "d", schema: z.object({ n: z.number() }), run: async (input) => { saved.push(input); return "Saved."; } };
+  answers = [
+    { content: [{ type: "text", text: "And your part?" }], stop: "end_turn" },
+    { content: [{ type: "text", text: "Saving now." }, { type: "tool_use", id: "t1", name: "save", input: { n: 1 } }], stop: "tool_use" },
+    { content: [{ type: "text", text: "Done." }], stop: "end_turn" },
+  ];
+  const run = speakThenNote(claudeAi, { instructions: "rules", cv: null, notes: "{}", tools: [save], turns: [{ from: "person", text: "I built it" }] });
+  let heard = "";
+  let step = await run.next();
+  while (!step.done) { heard += step.value; step = await run.next(); }
+  expect(heard).toBe("And your part?");
+  expect(saved).toEqual([{ n: 1 }]);
+  expect(step.value.usage.costMicros).toBe(3 * (400 + 5000 + 400 + 200));
+  const sent = requests as unknown as { tool_choice?: object; tools: object[] }[];
+  expect(sent[0].tool_choice).toEqual({ type: "none" });
+  expect(sent[1].tool_choice).toBeUndefined();
+  expect(sent[0].tools).toEqual(sent[1].tools);
+  expect(JSON.stringify(requests[1].messages[0])).toContain("And your part?");
+});
+
+it("keeps the spoken reply when saving the notes fails", async () => {
+  const { speakThenNote } = await import("@/agents/sana/call");
+  const run = speakThenNote({
+    name: "x", readImage: async () => { throw new Error(); },
+    async *converse({ stage }) {
+      if (stage !== "reply") throw new Error("down");
+      yield "Hello.";
+      return { outcome: "ok", usage: { model: "m", input: 1, cached: 0, output: 1, costMicros: 5 } };
+    },
+  }, { instructions: "", cv: null, notes: "{}", tools: [], turns: [] });
+  expect((await run.next()).value).toBe("Hello.");
+  expect(await run.next()).toMatchObject({ done: true, value: { outcome: "ok", usage: { costMicros: 5 } } });
+});

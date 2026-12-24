@@ -15,7 +15,7 @@ describe("interface text", () => {
 
   it("does not repeat the working names outside the brand file", () => {
     const text = JSON.stringify(messages) + components.map((file) => readFileSync(file, "utf8")).join();
-    expect(text).not.toMatch(/HiringInPak|\bSana\b|\bBilal\b/);
+    expect(text).not.toMatch(/HiringInDubai|\bSana\b|\bBilal\b/);
   });
 
   it("uses layout classes that also work right to left", () => {

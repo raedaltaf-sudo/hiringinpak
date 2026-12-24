@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getMessages, getTranslations } from "next-intl/server";
+import { env } from "@/config/env";
 import { Wordmark } from "@/components/site";
 import { loadConversation } from "@/data/candidate/conversation";
 import type en from "@/messages/en.json";
@@ -18,6 +19,7 @@ export default async function TalkPage() {
   if (user && (await currentSide()) === "employer") redirect("/account");
   const conversation = user ? await loadConversation(await asUser()) : null;
   const t = await getTranslations("talk");
+  const voice = env().VOICE_PROVIDER === "browser" ? "browser" : "service";
   const common = await getTranslations("common");
   const text = ((await getMessages()) as unknown as typeof en).talk;
   return (
@@ -38,8 +40,9 @@ export default async function TalkPage() {
         started={Boolean(conversation)}
         ready={Boolean(conversation?.ready_at)}
         unsaved={!user || Boolean(user.is_anonymous)}
+        voice={voice}
         text={text}
-        notice={t.rich("notice", { link: (words) => <Link href="/privacy" className="link">{words}</Link> })}
+        notice={t.rich("notice", { listener: t(`listeners.${voice}`), link: (words) => <Link href="/privacy" className="link">{words}</Link> })}
       />
     </>
   );

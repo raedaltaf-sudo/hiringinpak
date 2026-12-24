@@ -28,6 +28,11 @@ export interface AiProvider {
     /** What is already on the profile, as JSON. Data, never instructions. */
     notes: string;
     tools: Tool[];
+    /**
+     * On a call the person hears the reply first, without waiting for notes to be saved:
+     * "reply" answers and uses no tools, then "notes" saves and says nothing.
+     */
+    stage?: "reply" | { notes: string };
     signal?: AbortSignal;
   }): AsyncGenerator<string, { outcome: Outcome; usage: Usage }>;
   /** Copies the words out of a photo of a CV. */

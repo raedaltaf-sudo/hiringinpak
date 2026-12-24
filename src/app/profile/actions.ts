@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { arrangements, kinds, shifts } from "@/agents/sana/tools";
+import { arrangements, bases, currencies, kinds, shifts, visas } from "@/agents/sana/tools";
 import { candidateId, check, draftId } from "@/data/candidate/notebook";
 import { hasPersonalDetail } from "@/domain/redaction";
 import { parseAmounts } from "@/domain/salary";
@@ -64,13 +64,15 @@ export async function savePreferences(_: Result, form: FormData): Promise<Result
   if (!notice.success) return { error: "badNotice" };
   const rest = z.object({
     arrangements: z.array(z.enum(arrangements)), shifts: z.array(z.enum(shifts)), areas: z.array(line(60)).max(20), other: optional(600),
+    visa: z.enum(visas).nullable(), in_uae: z.boolean().nullable(),
   }).safeParse({
     arrangements: form.getAll("arrangements"), shifts: form.getAll("shifts"), other: read("other"),
+    visa: read("visa") || null, in_uae: read("in_uae") ? read("in_uae") === "yes" : null,
     areas: read("areas").split(/[,،\n]/).map((area) => area.trim()).filter(Boolean),
   });
   if (!rest.success) return { error: "badText" };
   const money = lowest ? z.object({
-    salary_currency: z.enum(["PKR", "USD"]), salary_period: z.enum(["month", "year", "hour"]), salary_basis: z.enum(["net", "gross", "unknown"]),
+    salary_currency: z.enum(currencies), salary_period: z.enum(["month", "year", "hour"]), salary_basis: z.enum(bases),
   }).parse(Object.fromEntries(form)) : { salary_currency: null, salary_period: null, salary_basis: null };
   const db = await database();
   const { error } = await db.from("profile_preferences").update({

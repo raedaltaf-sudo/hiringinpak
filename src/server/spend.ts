@@ -21,3 +21,6 @@ export async function recordAiCall(call: {
   });
   if (error) console.error("ai call not recorded", error.code);
 }
+
+export const recordVoice = (purpose: "hear" | "say", provider: string, cost: { model: string; costMicros: number }, started: number) =>
+  recordAiCall({ message: null, purpose, provider, promptVersion: "none", outcome: "ok", started, usage: { ...cost, input: 0, cached: 0, output: 0 } });

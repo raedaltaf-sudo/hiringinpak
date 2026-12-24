@@ -11,5 +11,9 @@ export default defineConfig({
     { name: "desktop", use: { viewport: { width: 1280, height: 800 } } },
   ],
   // Tests the built app, which is what people get. Run "pnpm build" first.
-  webServer: { command: "pnpm start", url: "http://127.0.0.1:3000", reuseExistingServer: !process.env.CI },
+  webServer: [
+    { command: "pnpm start", url: "http://127.0.0.1:3000", reuseExistingServer: !process.env.CI },
+    // The same app set to use the browser's own speech.
+    { command: "pnpm start", env: { PORT: "3001", VOICE_PROVIDER: "browser" }, url: "http://127.0.0.1:3001", reuseExistingServer: !process.env.CI },
+  ],
 });

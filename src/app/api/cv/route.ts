@@ -1,5 +1,6 @@
 import { check, candidateId } from "@/data/candidate/notebook";
 import { ai } from "@/providers/ai";
+import { readUpTo } from "@/server/body";
 import { asText, MAX_CV_BYTES, readCv } from "@/server/cv";
 import { withinLimit } from "@/server/rate-limit";
 import { fromOurSite } from "@/server/same-site";
@@ -34,15 +35,4 @@ export async function POST(request: Request) {
   const { error } = await db.from("cv_texts").upsert({ candidate_id: candidate, body: read.text });
   check(error, "Save CV text");
   return Response.json({ ok: true });
-}
-
-async function readUpTo(request: Request, max: number) {
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for await (const chunk of (request.body ?? []) as AsyncIterable<Uint8Array>) {
-    size += chunk.byteLength;
-    if (size > max) return null;
-    chunks.push(chunk);
-  }
-  return new Uint8Array(Buffer.concat(chunks));
 }

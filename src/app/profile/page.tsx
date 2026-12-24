@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getMessages, getTranslations } from "next-intl/server";
-import { arrangements, kinds, type Preferences, shifts } from "@/agents/sana/tools";
+import { arrangements, bases, currencies, kinds, type Preferences, shifts, visas } from "@/agents/sana/tools";
 import { SiteFooter, Wordmark } from "@/components/site";
 import { check } from "@/data/candidate/notebook";
 import { type Item, loadProfile } from "@/data/candidate/profile";
@@ -176,13 +176,14 @@ function Line({ item, draft, text }: { item: Item; draft: boolean; text: Text })
 }
 
 function Wants({ wants, draft, text }: { wants: Preferences; draft: boolean; text: Text }) {
-  const amount = (minor: number | null) => (minor ? (minor / 100).toLocaleString("en-PK") : "");
+  const amount = (minor: number | null) => (minor ? (minor / 100).toLocaleString("en-AE") : "");
   const names = (list: string[]) => list.map((key) => text[key as "remote"]).join(", ");
   const range = wants.salary_max_minor === wants.salary_min_minor ? amount(wants.salary_min_minor) : `${amount(wants.salary_min_minor)} – ${amount(wants.salary_max_minor)}`;
   const rows = [
     [text.salary, wants.salary_min_minor && `${wants.salary_currency} ${range}, ${text.period.toLowerCase()} ${text[wants.salary_period!].toLowerCase()} (${text[wants.salary_basis!].toLowerCase()})`],
     [text.notice, wants.notice_days?.toString()], [text.arrangements, names(wants.arrangements)], [text.areas, wants.areas.join(", ")],
-    [text.shifts, names(wants.shifts)], [text.other, wants.other],
+    [text.shifts, names(wants.shifts)], [text.inUae, wants.in_uae === null ? "" : wants.in_uae ? text.yes : text.no],
+    [text.visa, wants.visa && text[wants.visa]], [text.other, wants.other],
   ].filter(([, value]) => value);
   return (
     <>
@@ -199,15 +200,19 @@ function Wants({ wants, draft, text }: { wants: Preferences; draft: boolean; tex
               <div className="grid gap-x-4 sm:grid-cols-2">
                 <Label text={text.from}><input name="salary_min" maxLength={30} defaultValue={amount(wants.salary_min_minor)} className="field mt-1" /></Label>
                 <Label text={text.to}><input name="salary_max" maxLength={30} defaultValue={wants.salary_max_minor === wants.salary_min_minor ? "" : amount(wants.salary_max_minor)} className="field mt-1" /></Label>
-                <Label text={text.currency}><Select name="salary_currency" value={wants.salary_currency} options={(["PKR", "USD"] as const).map((k) => [k, text[k]])} /></Label>
+                <Label text={text.currency}><Select name="salary_currency" value={wants.salary_currency} options={currencies.map((k) => [k, text[k]])} /></Label>
                 <Label text={text.period}><Select name="salary_period" value={wants.salary_period} options={(["month", "year", "hour"] as const).map((k) => [k, text[k]])} /></Label>
-                <Label text={text.basis}><Select name="salary_basis" value={wants.salary_basis} options={(["net", "gross", "unknown"] as const).map((k) => [k, text[k]])} /></Label>
+                <Label text={text.basis}><Select name="salary_basis" value={wants.salary_basis} options={bases.map((k) => [k, text[k]])} /></Label>
               </div>
             </fieldset>
             <Label text={text.notice}><input name="notice_days" inputMode="numeric" maxLength={3} defaultValue={wants.notice_days ?? ""} className="field mt-1" /></Label>
             <Checks name="arrangements" legend={text.arrangements} options={arrangements.map((k) => [k, text[k]])} chosen={wants.arrangements} />
             <Label text={text.areas} help={text.areasHelp}><input name="areas" maxLength={600} dir="auto" defaultValue={wants.areas.join(", ")} className="field mt-1" /></Label>
             <Checks name="shifts" legend={text.shifts} options={shifts.map((k) => [k, text[k]])} chosen={wants.shifts} />
+            <div className="grid gap-x-4 sm:grid-cols-2">
+              <Label text={text.inUae}><Select name="in_uae" value={wants.in_uae === null ? "" : wants.in_uae ? "yes" : "no"} options={[["", text.notSaid], ["yes", text.yes], ["no", text.no]]} /></Label>
+              <Label text={text.visa}><Select name="visa" value={wants.visa ?? ""} options={[["", text.notSaid], ...visas.map((k) => [k, text[k]] as const)]} /></Label>
+            </div>
             <Label text={text.other}><textarea name="other" rows={2} maxLength={600} dir="auto" defaultValue={wants.other ?? ""} className="field mt-1" /></Label>
           </EditForm>
         </Change>

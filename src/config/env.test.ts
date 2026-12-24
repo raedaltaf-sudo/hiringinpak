@@ -28,6 +28,14 @@ describe("parseEnv", () => {
     expect(env.AI_CONVERSATION_PRICE).toEqual({ input: 4, cached: 0.2, output: 20 });
   });
 
+  it("uses the browser's own speech unless a voice service is fully set up", () => {
+    expect(parseEnv(local).VOICE_PROVIDER).toBe("browser");
+    expect(() => parseEnv({ ...local, VOICE_PROVIDER: "elevenlabs" })).toThrow(/ELEVENLABS_API_KEY.*VOICE_ID/);
+    expect(parseEnv({ ...local, VOICE_PROVIDER: "elevenlabs", ELEVENLABS_API_KEY: "k", VOICE_ID: "v1" }).VOICE_SAY_PRICE).toBeGreaterThan(0);
+    const hosted = { ...local, VERCEL: "1", AI_PROVIDER: "claude", ANTHROPIC_API_KEY: "k", AI_CONVERSATION_MODEL: "m", AI_CONVERSATION_PRICE: "4/0.2/20", AI_READING_MODEL: "r", AI_READING_PRICE: "1/0.1/5" };
+    expect(() => parseEnv({ ...hosted, VOICE_PROVIDER: "fake" })).toThrow(/Refusing to start/);
+  });
+
   it("names what is missing without printing any value", () => {
     const run = () => parseEnv({ ...local, SUPABASE_URL: undefined });
     expect(run).toThrow(/SUPABASE_URL/);

@@ -3,15 +3,16 @@ import { z } from "zod";
 import { answer } from "@/agents/sana/turn";
 import { loadConversation } from "@/data/candidate/conversation";
 import { candidateId } from "@/data/candidate/notebook";
-import { removeCnic } from "@/domain/redaction";
-import { clientIp, withinLimit } from "@/server/rate-limit";
+import { removeIds } from "@/domain/redaction";
+import { withinLimit } from "@/server/rate-limit";
+import { beginConversation } from "@/server/begin";
 import { fromOurSite } from "@/server/same-site";
 import { withinDailySpend } from "@/server/spend";
 import { asUser } from "@/server/supabase";
 
 export const maxDuration = 120;
 
-const input = z.object({ id: z.uuid(), body: z.string().trim().min(1).max(4000), agree: z.string().max(40).optional() });
+const input = z.object({ id: z.uuid(), body: z.string().trim().min(1).max(4000), agree: z.string().max(40).optional(), call: z.boolean().optional() });
 const fail = (status: number, code: "invalid" | "agree" | "limit" | "busy" | "taken" | "stale" | "full" | "employer") =>
   Response.json({ code }, { status });
 
@@ -24,25 +25,17 @@ export async function POST(request: Request) {
   if (!fromOurSite(request)) return fail(403, "invalid");
   const parsed = input.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return fail(400, "invalid");
-  const { id, agree } = parsed.data;
-  const body = removeCnic(parsed.data.body);
+  const { id, agree, call } = parsed.data;
+  const body = removeIds(parsed.data.body);
 
   const db = await asUser();
   let user = (await db.auth.getUser()).data.user;
   let conversation = user && (await loadConversation(db));
 
   if (!conversation) {
-    // Nothing is stored before the person agrees.
-    if (!agree) return fail(403, "agree");
-    if (!user) {
-      if (!(await withinLimit("start:ip", await clientIp()))) return fail(429, "limit");
-      const { data, error } = await db.auth.signInAnonymously();
-      if (error || !data.user) throw new Error("Anonymous sign-in failed");
-      user = data.user;
-    }
-    const { error } = await db.rpc("start_conversation", { p_wording: agree });
-    if (error?.code === "42501") return fail(403, "employer");
-    if (error) throw new Error(`Start conversation failed (${error.code})`);
+    const begun = await beginConversation(db, user, agree);
+    if (typeof begun === "string") return fail(begun === "limit" ? 429 : 403, begun);
+    user = begun;
   }
   // A resend of a saved message does not count towards the limit.
   if (!conversation?.messages.some((m) => m.id === id) && !(await withinLimit("message:user", user!.id))) return fail(429, "limit");
@@ -71,7 +64,7 @@ export async function POST(request: Request) {
         try { if (open) controller.enqueue(encoder.encode(line(value))); } catch { open = false; }
       };
       send({ saved: true });
-      const work = answer(db, candidate, id, claim, (text) => send({ text }))
+      const work = answer(db, candidate, id, claim, Boolean(call), (text) => send({ text }))
         .then(async (reply) => send({ done: reply, ready: Boolean((await loadConversation(db))?.ready_at) }))
         .catch((error: Error) => {
           console.error("reply failed", error.name, "status" in error ? error.status : error.message);

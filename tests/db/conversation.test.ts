@@ -50,6 +50,16 @@ describe("who can read or write a conversation", () => {
     }
   }));
 
+  it("keeps Dubai preferences in new drafts, and refuses other currencies and visa details", () => world(async (w) => {
+    const a = await w.talker();
+    const profile = await draft(w, a.me);
+    const set = (change: string) => w.as(a.me, `update public.profile_preferences set ${change} where profile_id = $1 returning profile_id`, [profile]);
+    expect(await set("in_uae = true, visa = 'needs_sponsor', salary_min_minor = 2500000, salary_currency = 'AED', salary_period = 'month', salary_basis = 'total'")).toHaveLength(1);
+    await expect(set("salary_currency = 'PKR'")).rejects.toThrow(/check constraint/);
+    await expect(set("visa = 'spouse'")).rejects.toThrow(/check constraint/);
+    await expect(set("salary_basis = 'net'")).rejects.toThrow(/check constraint/);
+  }));
+
   it("lets nobody but the server write as the agent or see costs", () => world(async (w) => {
     const a = await w.talker();
     const id = randomUUID();

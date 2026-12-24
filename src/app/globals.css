@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
-  Design tokens. Indigo and madder come from ajrak block printing. The yellow is a
+  Design tokens. Deep indigo, with madder red for problems. The yellow is a
   highlighter: it marks the product name and a person's own words used as evidence.
   Use logical utilities (ms, pe, text-start) so right-to-left languages work.
 */
@@ -74,6 +74,28 @@
   background: var(--color-madder);
   &:hover { background: #831c2f; }
 }
+
+/* The circle on a call. It grows with the voice of whoever is talking. */
+@utility call-ring {
+  --level: 0;
+  display: grid;
+  place-items: center;
+  width: 10.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-indigo);
+  box-shadow: 0 0 0 calc(0.4rem + var(--level) * 2.2rem) color-mix(in srgb, var(--color-white) 14%, transparent);
+  font-size: 4.5rem;
+  font-weight: 800;
+  transition: box-shadow 90ms linear, background-color 250ms;
+  &[data-phase="speaking"] { background: var(--color-marker); color: var(--color-ink); }
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-phase="speaking"] { animation: call-speaking 1.1s ease-in-out infinite alternate; }
+    &[data-phase="thinking"], &[data-phase="hearing"], &[data-phase="connecting"] { animation: call-thinking 0.9s ease-in-out infinite alternate; }
+  }
+}
+@keyframes call-speaking { to { box-shadow: 0 0 0 1.5rem color-mix(in srgb, var(--color-marker) 28%, transparent); } }
+@keyframes call-thinking { to { opacity: 0.55; } }
 
 @utility field {
   display: block;

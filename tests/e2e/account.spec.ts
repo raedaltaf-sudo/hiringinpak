@@ -1,29 +1,21 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import pg from "pg";
-import { codeFor, expectSound, newEmail, signIn, totp } from "./helpers";
+import { codeFor, expectSound, newEmail, query, signIn, totp } from "./helpers";
 
 const settings = Object.fromEntries(readFileSync(".env.local", "utf8").split("\n").filter(Boolean)
   .map((line) => [line.slice(0, line.indexOf("=")), line.slice(line.indexOf("=") + 1)]));
 
-async function query(text: string, values: unknown[]) {
-  const db = new pg.Client("postgresql://postgres:postgres@127.0.0.1:54322/postgres");
-  await db.connect();
-  try { return (await db.query(text, values)).rows; } finally { await db.end(); }
-}
-
 test("a candidate creates an account, signs out, returns and deletes it", async ({ page }) => {
   const email = newEmail();
-  await page.goto("/");
-  await page.getByRole("link", { name: "Create a free account" }).click();
+  await page.goto("/sign-in?as=candidate");
   await page.getByLabel("Email address").fill(email);
   await page.getByRole("button", { name: "Email me a code" }).click();
   await expect(page.getByText(email)).toBeVisible();
   await expectSound(page);
   await page.getByLabel("6-digit code").fill(await codeFor(email));
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByRole("heading", { name: "Your candidate account is ready" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your account", level: 1 })).toBeVisible();
   await expectSound(page);
 
   const cookies = (await page.context().cookies()).filter((c) => c.name.startsWith("sb-"));
@@ -38,7 +30,7 @@ test("a candidate creates an account, signs out, returns and deletes it", async 
   // Supabase allows one email a second to the same address.
   await page.waitForTimeout(1100);
   await signIn(page, email);
-  await expect(page.getByRole("heading", { name: "Your candidate account is ready" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your account", level: 1 })).toBeVisible();
 
   await page.getByText("Delete your account").click();
   await page.getByLabel("I understand this is permanent").check();
@@ -105,6 +97,17 @@ test("admin pages are hidden from others and need two-factor sign-in", async ({ 
   await page.getByLabel("6-digit code").fill(totp(key));
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("Companies waiting for verification")).toBeVisible();
+
+  const reason = `Please call me ${newEmail()}`;
+  const [{ id }] = await query("with u as (insert into auth.users (id, is_anonymous) values (gen_random_uuid(), true) returning id), a as (insert into public.accounts (user_id, side) select id, 'candidate' from u returning user_id) insert into public.candidates (user_id) select user_id from a returning id", []);
+  await query("insert into public.candidate_identity (candidate_id) values ($1)", [id]);
+  await query("insert into public.handoffs (candidate_id, reason) values ($1, $2)", [id, reason]);
+  await page.reload();
+  const request = page.getByRole("listitem").filter({ hasText: reason });
+  await expect(request.getByText("No email given")).toBeVisible();
+  await expectSound(page);
+  await request.getByRole("button", { name: "Mark as done" }).click();
+  await expect(request).toHaveCount(0);
   await expectSound(page);
 });
 

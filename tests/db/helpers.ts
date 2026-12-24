@@ -41,10 +41,19 @@ export class World {
     }
   }
 
-  async user() {
+  async user(anonymous = false) {
     const id = randomUUID();
-    await this.sql("insert into auth.users (id, email) values ($1, $2)", [id, `${id}@example.test`]);
+    await this.sql("insert into auth.users (id, email, is_anonymous) values ($1, $2, $3)", [id, anonymous ? null : `${id}@example.test`, anonymous]);
     return id;
+  }
+
+  /** Someone who has just started talking. */
+  async talker(anonymous = false) {
+    const user = await this.user(anonymous);
+    const me = { role: "authenticated" as const, user };
+    const [{ start_conversation: conversation }] = await this.as<{ start_conversation: string }>(me, "select public.start_conversation('test-1')");
+    const [{ id }] = await this.sql<{ id: string }>("select id from public.candidates where user_id = $1", [user]);
+    return { id, me, conversation };
   }
 
   async candidate(name: string) {

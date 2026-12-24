@@ -2,7 +2,9 @@
 
 An AI recruitment platform for Pakistan. Sana works for candidates, Bilal works for employers, and nobody is introduced until both sides agree.
 
-**Working today (Milestone 1):** public pages, email sign-in, candidate and employer accounts, account deletion, a two-factor admin area, and the database rules that keep people's data apart. Conversations with Sana come next.
+**Working today (Milestones 1 and 2):** talking to Sana by text without signing up, adding a CV, checking and approving the profile she writes, saving with an email, downloading or deleting everything, employer accounts, and a two-factor admin area. Voice comes next. Matching does not exist yet.
+
+Without an AI key, a scripted **test AI** answers. It proves the app works and shows nothing about how good Sana is.
 
 ## Run it on your computer
 
@@ -35,6 +37,12 @@ pnpm local:admin you@example.com
 ```
 
 `pnpm local:down` stops the database. `pnpm local:reset` erases it and starts again.
+
+## Use the real AI
+
+This costs money. Get a key from the [Claude Console](https://platform.claude.com), then set `AI_PROVIDER=claude` and the lines under it from `.env.example` in `.env.local`, and restart the app. All AI use stops for the day at `AI_DAILY_LIMIT_USD`. Never commit `.env.local`.
+
+`pnpm eval` runs made-up conversations in English, Urdu and Roman Urdu and checks what Sana saved and said. Run it after changing her instructions or the model.
 
 ## Checks
 

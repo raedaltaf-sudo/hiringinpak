@@ -9,7 +9,7 @@ type Text = Record<"email" | "send" | "sending" | "codeTitle" | "code" | "check"
   codeIntro: string;
 };
 
-export function SignInForm({ side, text, notice }: { side?: string; text: Text; notice: React.ReactNode }) {
+export function SignInForm({ side, next, text, notice }: { side?: string; next?: string; text: Text; notice: React.ReactNode }) {
   const [state, action] = useActionState(signIn, { step: "email" });
   const error = state.error && text.errors[state.error];
 
@@ -24,6 +24,7 @@ export function SignInForm({ side, text, notice }: { side?: string; text: Text; 
           <input type="hidden" name="intent" value="check" />
           <input type="hidden" name="email" value={state.email} />
           <input type="hidden" name="as" value={side ?? ""} />
+          <input type="hidden" name="next" value={next ?? ""} />
           <CodeField label={text.code} invalid={Boolean(error)} describedBy="error" />
           <FormError id="error" message={error} />
           <div className="mt-4"><SubmitButton label={text.check} busy={text.checking} /></div>

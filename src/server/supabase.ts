@@ -24,7 +24,8 @@ export async function asUser() {
 }
 
 /**
- * Bypasses the database rules. Only for rate limits and deleting a login.
+ * Bypasses the database rules. Only for rate limits, AI costs, saving the agent's replies,
+ * moving a conversation to a proven email, and deleting a login.
  * Its database rights are limited to exactly that.
  */
 export function asServer() {

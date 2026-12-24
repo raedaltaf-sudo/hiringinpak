@@ -1,6 +1,6 @@
 # Product
 
-Status: Milestone 0 draft, for founder review. The original brief is [BUILD_PROMPT.md](BUILD_PROMPT.md). Where this file differs from it, [DECISIONS.md](DECISIONS.md) says why.
+Status: the candidate journey up to step 5 is built (Milestone 2). The original brief is [BUILD_PROMPT.md](BUILD_PROMPT.md). Where this file differs from it, [DECISIONS.md](DECISIONS.md) says why.
 
 ## What we are building
 
@@ -28,7 +28,7 @@ The 1 to 8 years is a focus for finding users, not an eligibility rule. The code
 |---|---|---|
 | 1. Arrive | Sana introduces herself as an AI and asks her first question | No sign-up |
 | 2. Consent | A short notice says what is stored and who sees it. One tap accepts | Nothing is stored before this tap |
-| 3. Talk | One question at a time, by text. A CV is optional | Can stop and resume |
+| 3. Talk | One question at a time, by text, and by voice from Milestone 3. A CV is optional | Can stop and resume |
 | 4. Save | Once there is something worth saving, Sana asks for an email | Needed to resume on another device |
 | 5. Review | The candidate reads, corrects and approves the profile and the quotes behind it | No matching before approval |
 | 6. Offer | A role with the company name, reasons, an honest concern, salary range and arrangement | At most 3 open offers at once |
@@ -88,4 +88,19 @@ Free for candidates, always. Employers pay a success fee on hire, starting at 8%
 
 ## First launch
 
-Milestones 1 to 4, followed by a security review, with a small invited group. WhatsApp, voice, scheduling, interview preparation, invoicing and referrals come later and will not appear in the interface until they work.
+Milestones 1 to 5, followed by a security review, with a small invited group. WhatsApp, scheduling, interview preparation, invoicing and referrals come later and will not appear in the interface until they work.
+
+## Order of milestones
+
+Changed by the founder on 24 December 2026. The brief's original order had voice sixth.
+
+| # | Milestone | State |
+|---|---|---|
+| 1 | Foundation | Built |
+| 2 | Sana by text | Built, awaiting review |
+| 3 | Sana by voice, in the browser | Next |
+| 4 | Bilal by text | |
+| 5 | Matching and introductions, then the first launch | |
+| 6 | WhatsApp | |
+| 7 | Hiring workflow | |
+| 8 | Growth | |

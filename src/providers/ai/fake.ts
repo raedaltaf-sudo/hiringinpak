@@ -1,11 +1,40 @@
-import type { AiProvider } from "./index";
+import { parseAmounts } from "@/domain/salary";
+import { type AiProvider, callTool } from "./index";
 
-/** Same input, same answer. It proves our code works, and nothing about how good the AI is. */
+const usage = { model: "fake", input: 0, cached: 0, output: 0, costMicros: 0 };
+
+/**
+ * Follows a fixed script. It proves our code works, and nothing about how good the AI is.
+ * It copies the person's own words onto the profile instead of understanding them.
+ */
 export const fakeAi: AiProvider = {
   name: "fake",
-  async *reply({ turns }) {
-    const last = turns.findLast((turn) => turn.from === "person")?.text ?? "";
-    const words = `[test reply] You said: ${last}`.split(" ");
-    for (const [i, word] of words.entries()) yield i ? ` ${word}` : word;
+  async *converse({ turns, tools }) {
+    const said = turns.filter((turn) => turn.from === "person").map((turn) => turn.text);
+    const latest = said.at(-1) ?? "";
+    const quote = latest.slice(0, 300).trim();
+    const amount = /lac|lakh|\dk\b/i.test(latest) ? parseAmounts(latest)[0] : undefined;
+    if (amount) {
+      await callTool(tools, "save_preferences", {
+        salary: { min: amount, max: null, currency: "PKR", period: "month", basis: "unknown", quote },
+      });
+    } else {
+      await callTool(tools, "save_facts", { facts: [{ kind: said.length === 1 ? "experience" : "skill", statement: quote, quote }] });
+    }
+    const script = [
+      "What part of that did you do yourself?",
+      "What would you like to earn next? Try “3.5 lac”.",
+      "Which tools do you use most?",
+    ];
+    let next = script[said.length - 1];
+    if (!next) {
+      await callTool(tools, "finish_profile", { headline: "Test profile", summary: "Written by the test AI from your own words." });
+      next = "That is enough for a profile. Check it, and change anything you like.";
+    }
+    for (const [i, word] of `[test reply] You said: ${quote}\n\n${next}`.split(" ").entries()) yield i ? ` ${word}` : word;
+    return { outcome: "ok", usage };
+  },
+  async readImage() {
+    return { text: "[test] The test AI cannot read photos. Backend Engineer, 2021 to 2024.", outcome: "ok", usage };
   },
 };

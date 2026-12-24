@@ -13,7 +13,7 @@ export default function Home() {
           <div>
             <h1 className="text-[2.5rem] font-extrabold sm:text-6xl">{t("title")}</h1>
             <p className="mt-5 max-w-prose text-lg">{t("intro")}</p>
-            <Link href="/sign-in?as=candidate" className="btn mt-7">{t("cta")}</Link>
+            <Link href="/talk" className="btn mt-7">{t("cta")}</Link>
             <p className="mt-3 max-w-prose text-soft">{t("status")}</p>
           </div>
           <ExampleConversation />

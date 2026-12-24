@@ -2,7 +2,7 @@
 
 AI recruitment platform for Pakistan. Sana works for candidates, Bilal for employers. A person reviews every match, and introductions need consent from both sides.
 
-**Current state:** Milestone 1 (foundation) is built and awaiting founder review. Conversations, CV reading, briefs and matching do not exist yet; the consent and identity rules for matches exist in the database only.
+**Current state:** Milestones 1 (foundation) and 2 (Sana by text) are built; 2 awaits founder review. Voice is Milestone 3, moved up by the founder. Voice, briefs and matching do not exist yet; the consent and identity rules for matches exist in the database only. Sana has not yet been evaluated against the real AI.
 
 ## Read first
 
@@ -50,13 +50,18 @@ AI recruitment platform for Pakistan. Sana works for candidates, Bilal for emplo
 
 ## Commands
 
-See `README.md` for setup. `pnpm local:up`, `pnpm dev`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:db`, then `pnpm build && pnpm test:e2e`. After changing a migration: `pnpm local:reset`.
+See `README.md` for setup. `pnpm local:up`, `pnpm dev`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:db`, `pnpm eval` (costs money with `AI_PROVIDER=claude`), then `pnpm build && pnpm test:e2e`. After changing a migration: `pnpm local:reset`.
 
 ## Things that are easy to get wrong
 
 - New tables and functions are closed to everyone. Grant exactly what is needed, add row-level security, and add a test for who cannot use it.
 - `security definer` functions bypass row-level security, so each must check who is calling and set `search_path = ''`.
 - Lock the candidate before the match, using `private.lock_match`. The other order can deadlock.
+- People can talk before giving an email. They are real, limited accounts with `is_anonymous` set and no email.
+- `POST /api/talk` must stay safe to repeat with the same message id. The browser resends until it gets an answer.
+- Changing `src/agents/sana/prompt.ts` means raising `promptVersion` and running `pnpm eval`. Changing the consent notice means changing `NOTICE` in `src/app/talk/chat.tsx`.
+- Database errors can contain what someone wrote. Log codes, not messages.
+- Restart `pnpm start` after `pnpm build`, or every page breaks.
 - `asServer()` bypasses the database rules. Only `src/server` and account deletion may use it.
 - Sign-in requests reach Supabase from our server, so per-person limits live in `src/server/rate-limit.ts`, not in Supabase settings.
 - Next.js documentation for the installed version is in `node_modules/next/dist/docs`.

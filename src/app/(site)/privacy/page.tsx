@@ -18,9 +18,9 @@ export default function Privacy() {
           <p className="text-soft">{t("draft")}</p>
           <h2>{t("nowTitle")}</h2>
           <ul className="flex list-disc flex-col gap-1 ps-5">
-            {([1, 2, 3, 4] as const).map((n) => <li key={n}>{t(`now${n}`)}</li>)}
+            {([1, 2, 3, 4, 5] as const).map((n) => <li key={n}>{t(`now${n}`)}</li>)}
           </ul>
-          {(["cookies", "sharing", "delete", "later"] as const).map((key) => (
+          {(["ai", "not", "sharing", "keep", "delete", "cookies", "later"] as const).map((key) => (
             <section key={key}>
               <h2>{t(`${key}Title`)}</h2>
               <p className="mt-3">{t(key)}</p>

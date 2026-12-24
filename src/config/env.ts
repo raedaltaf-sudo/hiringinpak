@@ -1,11 +1,34 @@
 import { z } from "zod";
 
-const schema = z.object({
+export type Price = { input: number; cached: number; output: number };
+
+/** "input/cached/output" in US dollars per million tokens. */
+const price = z.string().regex(/^\d+(\.\d+)?(\/\d+(\.\d+)?){2}$/).transform((text): Price => {
+  const [input, cached, output] = text.split("/").map(Number);
+  return { input, cached, output };
+});
+
+const base = z.object({
   SUPABASE_URL: z.url(),
   SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
   SUPABASE_SECRET_KEY: z.string().min(1),
-  AI_PROVIDER: z.enum(["fake"]),
+  /** Everyone's AI use together stops for the day at this amount. */
+  AI_DAILY_LIMIT_USD: z.coerce.number().positive().default(5),
 });
+const claude = z.object({
+  AI_PROVIDER: z.literal("claude"),
+  ANTHROPIC_API_KEY: z.string().min(1),
+  AI_CONVERSATION_MODEL: z.string().min(1),
+  AI_CONVERSATION_PRICE: price,
+  AI_READING_MODEL: z.string().min(1),
+  AI_READING_PRICE: price,
+});
+const unset = { input: 0, cached: 0, output: 0 };
+const fake = z.object({ AI_PROVIDER: z.literal("fake") }).transform((value) => ({
+  ...value, ANTHROPIC_API_KEY: "", AI_CONVERSATION_MODEL: "fake", AI_READING_MODEL: "fake",
+  AI_CONVERSATION_PRICE: unset, AI_READING_PRICE: unset,
+}));
+const schema = base.and(z.discriminatedUnion("AI_PROVIDER", [claude, fake]));
 
 export type Env = z.infer<typeof schema>;
 

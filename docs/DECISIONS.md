@@ -19,6 +19,11 @@ Newest at the bottom. **Accepted** means I went ahead under the brief. **Needs f
 | 13 | Database access starts closed | Accepted |
 | 14 | One email address, one side | Accepted |
 | 15 | Fakes only run with a local database | Accepted |
+| 16 | Voice comes third, and people talk before signing up | Accepted by founder |
+| 17 | CV files are never stored | Accepted |
+| 18 | Our code checks every quote and salary | Accepted |
+| 19 | Sana remembers words, not her own reasoning | Accepted |
+| 20 | An email that already has an account is not revealed | Accepted |
 
 ## 1. A person reviews every match, permanently
 
@@ -94,8 +99,36 @@ An account is either a candidate or an employer, and cannot switch. This keeps t
 
 ## 15. Fakes only run with a local database
 
-The app refuses to start if a fake provider is chosen and the database is not on the same machine. No setting overrides this. Until Milestone 2 adds the real AI provider, the app therefore cannot be deployed at all, which is intended.
+The app refuses to start if a fake provider is chosen and the database is not on the same machine. No setting overrides this. A deployed app must use the real AI provider.
+
+## 16. Voice comes third, and people talk before signing up
+
+The founder found talking to an agent the best part of Jack & Jill. Browser voice moves from sixth to third, straight after text, and uses the same conversation, notes and approval. Employers and matching move back one place each.
+
+Nobody gives an email until there is something worth saving. Supabase gives each visitor a real but anonymous account, so the same database rules protect them. Unsaved conversations are deleted after 30 quiet days.
+
+*Cost:* the first launch is later, because voice now comes before it. Anonymous accounts can be created by bots, so starts are limited per internet address. A bot check may be needed at launch.
+
+## 17. CV files are never stored
+
+The design had us store the file privately, scan it for malware and delete it later. Reading it in memory and keeping only the cleaned text removes the need for storage, scanning and most of the risk. The text goes when the profile is approved, or after 7 days.
+
+Personal details are removed by fixed patterns, which can miss unusual layouts. The person's name at the top of a CV is not removed. Photos must go to the AI to be read, and the upload screen says so.
+
+*Limits:* no scanned PDFs (people are told to add a photo), and only PDF, DOCX, JPEG, PNG and WebP.
+
+## 18. Our code checks every quote and salary
+
+The AI proposes a fact with the exact words behind it. Our code rejects it unless those words are really in the person's messages or CV, and rejects a salary that the quoted words cannot mean. This stops invented quotes. It cannot tell whether a fact claims more than its quote supports, which is why the person reviews every line and the evaluations test for it.
+
+## 19. Sana remembers words, not her own reasoning
+
+Each turn sends the conversation as plain text plus the current profile. Her private reasoning from earlier turns is not stored or sent back. This keeps less data, avoids the API's rules about replaying reasoning, and lets us change models. If a safety check refuses a request, the API retries it on another Claude model.
+
+## 20. An email that already has an account is not revealed
+
+If someone saves a conversation with an email that already has an account, we show the same screen and email a normal sign-in code. Otherwise an employer could type an employee's email and learn that they are job hunting. With the code, the conversation moves into that account if it has none. If it has one, the older one is kept and we say so.
 
 ## Pinned tools
 
-TypeScript stays on 6.0 and ESLint on 9: the linting tools for Next.js do not yet support TypeScript 7 or ESLint 10. ESLint 9 is marked deprecated on npm, so revisit this in Milestone 2. Exact versions are in `pnpm-lock.yaml`.
+TypeScript stays on 6.0 and ESLint on 9: the linting tools for Next.js do not yet support TypeScript 7 or ESLint 10. ESLint 9 is marked deprecated on npm, so revisit this each milestone. Exact versions are in `pnpm-lock.yaml`.

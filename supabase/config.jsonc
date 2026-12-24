@@ -20,24 +20,29 @@
     "site_url": "http://127.0.0.1:3000",
     "jwt_expiry": 3600,
     "enable_signup": true,
-    "enable_anonymous_sign_ins": false,
+    // People talk to Sana before giving an email. src/server/rate-limit.ts limits this per address.
+    "enable_anonymous_sign_ins": true,
     "minimum_password_length": 32,
     "rate_limit": {
       // Requests reach Supabase from our server, so these per-address limits
       // cover all users together. Per-person limits are in src/server/rate-limit.ts.
       "sign_in_sign_ups": 1000,
       "token_verifications": 1000,
-      "token_refresh": 5000
+      "token_refresh": 5000,
+      "anonymous_users": 1000
     },
     "email": {
       // Must stay on: without it, anyone could register someone else's address
       // with a password through the public API.
       "enable_confirmations": true,
       "max_frequency": "1s",
+      // Saving a conversation adds an email to an account that has none.
+      "double_confirm_changes": false,
       "otp_length": 6,
       "otp_expiry": 600,
       "template": {
         "magic_link": { "subject": "Your sign-in code", "content_path": "./supabase/templates/code.html" },
+        "email_change": { "subject": "Your code to save your profile", "content_path": "./supabase/templates/code.html" },
         "confirmation": { "subject": "Your sign-in code", "content_path": "./supabase/templates/code.html" }
       }
     },

@@ -1,6 +1,6 @@
 # Architecture
 
-Status: the target design. Milestone 1 has built accounts, sign-in, the access rules, and the match steps up to an introduction. The rest is planned. Reasons for the main choices are in [DECISIONS.md](DECISIONS.md).
+Status: the target design. Milestones 1 and 2 have built accounts, sign-in, the access rules, conversations with Sana, CV reading, profile approval, export and deletion, and the match steps up to an introduction in the database. The rest is planned, and there is no background worker yet. Reasons for the main choices are in [DECISIONS.md](DECISIONS.md).
 
 ## Overview
 
@@ -48,17 +48,17 @@ A lint rule will stop `agents/bilal` and `data/employer` from importing `data/ca
 3. The model replies and may call tools. Our code validates every tool call and decides whether to apply it.
 4. The reply streams to the browser and is saved. If the connection drops, generation finishes on the server, and the browser fetches anything after the last message it has.
 
-Each conversation handles one turn at a time, using a lock on the conversation row. The browser keeps unsent messages locally and retries them.
+Each conversation handles one turn at a time. Answering a message needs a claim in the database, which expires after 2 minutes if the server dies. The browser keeps an unsent message on the device and repeats the same request until it is answered.
 
 Tools, first set:
 
 | Sana | Bilal |
 |---|---|
-| `update_profile` (with supporting quote) | `update_brief` |
-| `update_preferences` | `mark_requirement` (essential or preferred) |
+| `save_facts` (with supporting quote), `remove_fact` | `update_brief` |
+| `save_preferences`, `save_private_note` | `mark_requirement` (essential or preferred) |
 | `block_company` | `get_market_evidence` (refuses when the sample is too small) |
-| `present_profile_for_review` | `present_brief_for_approval` |
-| `request_human` | `request_human` |
+| `finish_profile` | `present_brief_for_approval` |
+| `ask_for_person` | `ask_for_person` |
 
 No tool approves a profile or brief, answers an offer, accepts a candidate or releases contact details. Those are buttons a person presses.
 
@@ -66,11 +66,11 @@ No tool approves a profile or brief, answers an offer, accepts a candidate or re
 
 ## CV reading
 
-1. Check file type by content, limit to 5 MB, scan for malware, and store privately.
+1. Check the file type by content and limit it to 5 MB. The file stays in memory and is never stored.
 2. For PDF and DOCX, extract the text on our server and remove CNIC numbers, phone numbers, email addresses and labelled personal lines (father's name, religion, marital status, date of birth, address) **before** any text goes to the model.
-3. For photos and scans, the image must go to the model to be read, so it sees whatever is on the page. The upload screen says this. The extraction schema has no field for the items above, and the same redaction runs on the output.
-4. The result is unconfirmed facts for Sana to ask about. Uncertain items are marked as such.
-5. Delete the original once the profile is approved, or after 7 days, whichever is sooner. Employers never receive the original.
+3. Photos must go to the model to be read, so it sees whatever is on the page. The upload screen says this. Hidden data such as location is removed first, and the same clean-up runs on the text that comes back.
+4. The text is something for Sana to ask about. Facts taken from it are marked "From your CV".
+5. The text is deleted once the profile is approved, or after 7 days.
 
 ## Data model
 
@@ -80,13 +80,12 @@ No tool approves a profile or brief, answers an offer, accepts a candidate or re
 |---|---|
 | `candidates` | One per person: `onboarding`, `active`, `paused` or `deleting` |
 | `candidate_identity` | Name, email, phone. Kept apart from everything else |
-| `candidate_profiles` | Versioned; draft or approved; headline, summary, languages |
-| `profile_experiences`, `profile_skills` | Structured facts for a profile version |
-| `profile_evidence` | Original quote, English meaning, source, and the fact it supports |
-| `candidate_preferences` | Salary, notice, arrangement, areas, shifts, benefits |
+| `candidate_profiles` | Versioned; draft or approved; headline and summary |
+| `profile_items` | One fact for a profile version, with its quote and source |
+| `profile_preferences` | Salary, notice, arrangement, areas, shifts, benefits |
 | `candidate_private_notes` | Things said in confidence. Used only by Sana |
 | `company_blocks` | A company, or a typed name and domain if it is not registered |
-| `cv_files` | Private file reference and deletion date |
+| `cv_texts` | Cleaned text of a CV, for at most 7 days |
 | `companies`, `company_domains`, `company_members` | Employers and their users |
 | `company_verifications` | Checks made, by whom, and the outcome |
 | `admin_users` | In the unexposed `private` schema. Admins; two-factor authentication required |
@@ -179,7 +178,7 @@ Row-level security is on for every table, with no access by default.
 | Own identity, profile, preferences | Read, write | No | Only what the job needs | Read, logged |
 | Private notes | Read, delete | **Never** | **Never** | Never by default |
 | Full conversation | Own | Own | Only for the job | With consent or request for help |
-| CV file | Own | **Never** | While reading it | No |
+| CV text | Own | **Never** | No | No |
 | Anonymised card | Own | Own roles, once `presented` | Create | Read |
 | Candidate name and contact | Own | Only once `introduced` | Notifications only | Read, logged |
 | Brief | Once offered, the shared part | Own company | Read | Read |
@@ -201,7 +200,8 @@ These are defaults to confirm with a lawyer.
 
 | Data | Kept |
 |---|---|
-| Original CV | Until approval, at most 7 days |
+| CV file | Never stored |
+| CV text | Until approval, at most 7 days |
 | Unsaved anonymous conversations | 30 days without activity |
 | Conversations and profiles | Until deleted; reminder after 12 months without activity |
 | Voice recordings, later | Deleted after transcription unless the person opts in |
@@ -232,7 +232,7 @@ Fakes return fixed answers, so they prove our code works, not that the AI is goo
 
 ## Estimated AI cost
 
-Rough estimates from list prices, using a stronger model throughout. To be replaced by measurements in Milestone 2.
+Rough estimates from list prices, using a stronger model throughout. Not measured yet: `pnpm eval` with the real AI reports the cost.
 
 | Activity | Assumption | Estimate |
 |---|---|---|

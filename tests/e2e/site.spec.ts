@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { expectSound } from "./helpers";
 
-for (const path of ["/", "/employers", "/privacy", "/sign-in", "/no-such-page"]) {
+for (const path of ["/", "/employers", "/privacy", "/sign-in", "/talk", "/no-such-page"]) {
   test(`${path} is accessible and fits the screen`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator("h1")).toHaveCount(1);

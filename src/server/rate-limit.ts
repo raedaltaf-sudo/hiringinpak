@@ -11,6 +11,9 @@ const limits = {
   "send-code:ip": [100, HOUR],
   "check-code:email": [10, HOUR / 4],
   "check-code:ip": [200, HOUR],
+  "start:ip": [100, HOUR],
+  "message:user": [120, HOUR],
+  "cv:user": [10, HOUR],
   "admin-code:user": [10, HOUR / 4],
 } as const;
 

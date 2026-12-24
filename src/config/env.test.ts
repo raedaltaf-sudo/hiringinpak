@@ -21,6 +21,13 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...local, ...change })).toThrow(/Refusing to start/);
   });
 
+  it("allows Claude with a hosted database only when everything is set", () => {
+    const hosted = { ...local, SUPABASE_URL: "https://abc.supabase.co", AI_PROVIDER: "claude" };
+    expect(() => parseEnv(hosted)).toThrow(/ANTHROPIC_API_KEY.*AI_CONVERSATION_MODEL/);
+    const env = parseEnv({ ...hosted, ANTHROPIC_API_KEY: "k", AI_CONVERSATION_MODEL: "m", AI_CONVERSATION_PRICE: "4/0.2/20", AI_READING_MODEL: "r", AI_READING_PRICE: "1/0.1/5" });
+    expect(env.AI_CONVERSATION_PRICE).toEqual({ input: 4, cached: 0.2, output: 20 });
+  });
+
   it("names what is missing without printing any value", () => {
     const run = () => parseEnv({ ...local, SUPABASE_URL: undefined });
     expect(run).toThrow(/SUPABASE_URL/);

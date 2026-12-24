@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Milestone 0 design. Nothing here is built yet. Reasons for the main choices are in [DECISIONS.md](DECISIONS.md).
+Status: the target design. Milestone 1 has built accounts, sign-in, the access rules, and the match steps up to an introduction. The rest is planned. Reasons for the main choices are in [DECISIONS.md](DECISIONS.md).
 
 ## Overview
 
@@ -89,7 +89,7 @@ No tool approves a profile or brief, answers an offer, accepts a candidate or re
 | `cv_files` | Private file reference and deletion date |
 | `companies`, `company_domains`, `company_members` | Employers and their users |
 | `company_verifications` | Checks made, by whom, and the outcome |
-| `admin_users` | Admins; two-factor authentication required |
+| `admin_users` | In the unexposed `private` schema. Admins; two-factor authentication required |
 
 **Conversations and roles**
 
@@ -100,7 +100,7 @@ No tool approves a profile or brief, answers an offer, accepts a candidate or re
 | `briefs`, `brief_requirements` | Versioned; each requirement is essential or preferred |
 | `role_families`, `skills`, `skill_aliases`, `cities`, `areas` | Editable lists, stored as data |
 
-**Matching**
+**Matching** (in the `private` schema, which the API never exposes)
 
 | Table | Purpose |
 |---|---|
@@ -228,7 +228,7 @@ Deletion is a job that removes files, transcripts, profile, evidence, search dat
 
 Fakes return fixed answers, so they prove our code works, not that the AI is good. Only an evaluation run against the real API can show that, and it costs money, so it runs on request.
 
-**Local database.** The cloud environment this was planned in cannot download Supabase's Docker images: the network blocks the image host. Postgres 16 and pgvector are available there. Milestone 1 will run migrations and access tests on plain Postgres with a small stand-in for Supabase's `auth` functions, and repeat them on the full Supabase stack in GitHub Actions. The second run is the one that counts.
+**Local database.** Development, CI and the cloud session all run the real Supabase stack in Docker, so access rules are tested against the same Postgres and sign-in service that production uses.
 
 ## Estimated AI cost
 

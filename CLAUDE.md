@@ -2,7 +2,7 @@
 
 AI recruitment platform for Pakistan. Sana works for candidates, Bilal for employers. A person reviews every match, and introductions need consent from both sides.
 
-**Current state:** Milestone 0 (planning) is written and awaiting founder review. There is no application code yet.
+**Current state:** Milestone 1 (foundation) is built and awaiting founder review. Conversations, CV reading, briefs and matching do not exist yet; the consent and identity rules for matches exist in the database only.
 
 ## Read first
 
@@ -50,8 +50,17 @@ AI recruitment platform for Pakistan. Sana works for candidates, Bilal for emplo
 
 ## Commands
 
-None yet. Milestone 1 will add install, run, type check, lint, test and database commands here.
+See `README.md` for setup. `pnpm local:up`, `pnpm dev`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:db`, then `pnpm build && pnpm test:e2e`. After changing a migration: `pnpm local:reset`.
+
+## Things that are easy to get wrong
+
+- New tables and functions are closed to everyone. Grant exactly what is needed, add row-level security, and add a test for who cannot use it.
+- `security definer` functions bypass row-level security, so each must check who is calling and set `search_path = ''`.
+- Lock the candidate before the match, using `private.lock_match`. The other order can deadlock.
+- `asServer()` bypasses the database rules. Only `src/server` and account deletion may use it.
+- Sign-in requests reach Supabase from our server, so per-person limits live in `src/server/rate-limit.ts`, not in Supabase settings.
+- Next.js documentation for the installed version is in `node_modules/next/dist/docs`.
 
 ## Environment note
 
-The planning environment could not pull Supabase Docker images because the network blocks their host. Postgres 16 is installed and pgvector is available through apt. See "Local database" in `docs/ARCHITECTURE.md`.
+In the cloud session, start Docker with `dockerd &`, then run `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io pnpm local:up -x studio,postgres-meta`. Supabase's default registry and GitHub's are blocked there, but Docker Hub works. Run Playwright with `--trace off`.

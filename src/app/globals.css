@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/*
+  Design tokens. Indigo and madder come from ajrak block printing. The yellow is a
+  highlighter: it marks the product name and a person's own words used as evidence.
+  Use logical utilities (ms, pe, text-start) so right-to-left languages work.
+*/
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-paper: #f4f6fa;
+  --color-ink: #1a2240;
+  --color-soft: #525c78;
+  --color-line: #cfd6e4;
+  --color-field: #7a849f;
+  --color-indigo: #27397a;
+  --color-indigo-deep: #1b2959;
+  --color-marker: #ffd970;
+  --color-madder: #a3243b;
+
+  --font-sans: var(--font-schibsted), "Noto Nastaliq Urdu", "Noto Naskh Arabic", system-ui, sans-serif;
+  --radius-control: 0.5rem;
+  --radius-panel: 0.875rem;
+}
+
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); -webkit-text-size-adjust: 100%; }
+  body { line-height: 1.55; }
+  h1, h2, h3 { text-wrap: balance; line-height: 1.15; font-weight: 700; letter-spacing: -0.015em; }
+  p { text-wrap: pretty; }
+  mark { background: var(--color-marker); color: inherit; padding: 0.05em 0.2em; margin: 0 -0.1em; border-radius: 0.2em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  :focus-visible { outline: 3px solid var(--color-indigo); outline-offset: 2px; }
+  button { cursor: pointer; }
+  button:disabled { cursor: progress; }
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 68rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+/* Links in running text: underlined, and easy to hit in menus. */
+@utility link {
+  color: var(--color-indigo);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  &:hover { color: var(--color-indigo-deep); text-decoration-thickness: 2px; }
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--radius-control);
+  background: var(--color-indigo);
+  color: var(--color-white);
+  font-weight: 600;
+  &:hover { background: var(--color-indigo-deep); }
+  &:disabled { opacity: 0.7; }
+}
+
+@utility btn-quiet {
+  background: var(--color-white);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-field);
+  &:hover { background: var(--color-paper); }
+}
+
+@utility btn-danger {
+  background: var(--color-madder);
+  &:hover { background: #831c2f; }
+}
+
+@utility field {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-control);
+  background: var(--color-white);
+  box-shadow: inset 0 0 0 1px var(--color-field);
+  font-size: 1.0625rem;
+}

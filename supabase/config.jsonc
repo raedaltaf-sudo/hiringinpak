@@ -1,0 +1,46 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "hiringinpak",
+  // Only settings that matter to us are listed. The rest are Supabase defaults.
+  "api": {
+    "port": 54321,
+    // "private" must never be added here: it holds matches, reviews and logs.
+    "schemas": ["public"],
+    "max_rows": 200
+  },
+  "db": { "port": 54322, "shadow_port": 54320, "major_version": 17, "seed": { "enabled": false } },
+  "studio": { "enabled": true, "port": 54323 },
+  // Local inbox: every email the app sends in development lands at http://127.0.0.1:54324
+  "local_smtp": { "enabled": true, "port": 54324 },
+  "realtime": { "enabled": false },
+  "storage": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false },
+  "auth": {
+    "site_url": "http://127.0.0.1:3000",
+    "jwt_expiry": 3600,
+    "enable_signup": true,
+    "enable_anonymous_sign_ins": false,
+    "minimum_password_length": 32,
+    "rate_limit": {
+      // Requests reach Supabase from our server, so these per-address limits
+      // cover all users together. Per-person limits are in src/server/rate-limit.ts.
+      "sign_in_sign_ups": 1000,
+      "token_verifications": 1000,
+      "token_refresh": 5000
+    },
+    "email": {
+      // Must stay on: without it, anyone could register someone else's address
+      // with a password through the public API.
+      "enable_confirmations": true,
+      "max_frequency": "1s",
+      "otp_length": 6,
+      "otp_expiry": 600,
+      "template": {
+        "magic_link": { "subject": "Your sign-in code", "content_path": "./supabase/templates/code.html" },
+        "confirmation": { "subject": "Your sign-in code", "content_path": "./supabase/templates/code.html" }
+      }
+    },
+    "mfa": { "totp": { "enroll_enabled": true, "verify_enabled": true } }
+  }
+}

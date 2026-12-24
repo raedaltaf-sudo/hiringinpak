@@ -11,11 +11,14 @@ Newest at the bottom. **Accepted** means I went ahead under the brief. **Needs f
 | 5 | We do not ask for current salary | Accepted |
 | 6 | Original CVs are deleted | Accepted |
 | 7 | Agents run in our app and act with the user's permissions | Accepted |
-| 8 | No vector search at first | **Needs founder** |
-| 9 | Data hosted in Singapore | **Needs founder** |
+| 8 | No vector search at first | Accepted by founder |
+| 9 | Data hosted in Singapore | Accepted by founder |
 | 10 | Email sign-in first, phone later | Accepted |
 | 11 | Background jobs live in Postgres | Accepted |
 | 12 | Discriminatory requirements are refused | Accepted |
+| 13 | Database access starts closed | Accepted |
+| 14 | One email address, one side | Accepted |
+| 15 | Fakes only run with a local database | Accepted |
 
 ## 1. A person reviews every match, permanently
 
@@ -53,7 +56,7 @@ They contain exactly the details we promised to remove. We keep the approved pro
 
 We use the Claude Messages API with our own loop, not a hosted agent service. Our code must control state and permissions, and tool calls must run as the signed-in user so that database rules apply to the agent too.
 
-## 8. No vector search at first (needs founder)
+## 8. No vector search at first
 
 The brief asks for `pgvector` retrieval. Claude has no embedding model, so this means sending candidate data to another company. It narrows a large pool to about 50 people, and at launch the whole pool that passes the filters will probably be smaller than that, so it would change nothing.
 
@@ -61,7 +64,7 @@ The brief asks for `pgvector` retrieval. Claude has no embedding model, so this 
 
 *If you prefer it now:* it adds a provider account, a privacy notice entry and some work in Milestone 4.
 
-## 9. Data hosted in Singapore (needs founder)
+## 9. Data hosted in Singapore
 
 Supabase has [no region in Pakistan](https://supabase.com/docs/guides/platform/regions). Mumbai is probably closest, but hosting Pakistani candidates' data in India could damage trust and be exposed to political disruption. Frankfurt may suit European employers better.
 
@@ -81,6 +84,18 @@ One `jobs` table, claimed with row locks, with attempts and unique keys. A job i
 
 Job ads here sometimes state gender or age. Bilal does not record these requirements, and decline reasons based on them do not affect matching. Some employers may leave because of this.
 
-## Versions seen on npm on 24 December 2026
+## 13. Database access starts closed
 
-next 16.5.3, @supabase/ssr 0.12.7, @anthropic-ai/sdk 1.25.0, tailwindcss 4.3.5, vitest 5.1.2, next-intl 4.17.5. Check compatibility and pin them in Milestone 1.
+Supabase normally gives signed-out visitors rights to every new table and relies on row rules to hide the data. One forgotten rule would expose everything. We remove those rights, so a new table is invisible until access is granted on purpose. Matches, reviews and logs sit in a schema the API cannot reach.
+
+## 14. One email address, one side
+
+An account is either a candidate or an employer, and cannot switch. This keeps the access rules simple and stops an employer account from quietly becoming a candidate one. Someone who is both uses two emails.
+
+## 15. Fakes only run with a local database
+
+The app refuses to start if a fake provider is chosen and the database is not on the same machine. No setting overrides this. Until Milestone 2 adds the real AI provider, the app therefore cannot be deployed at all, which is intended.
+
+## Pinned tools
+
+TypeScript stays on 6.0 and ESLint on 9: the linting tools for Next.js do not yet support TypeScript 7 or ESLint 10. ESLint 9 is marked deprecated on npm, so revisit this in Milestone 2. Exact versions are in `pnpm-lock.yaml`.
